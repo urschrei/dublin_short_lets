@@ -37,6 +37,15 @@ ACP_CASES = (
     "https://services-eu1.arcgis.com/o56BSnENmD5mYs3j/arcgis/rest/services/"
     "Cases_2016_Onwards/FeatureServer/3"
 )
+# Dublin City Council's weekly lists of applications, decisions and appeals:
+# one Word file per electoral area per week, for the last eight weeks only.
+# NPAD has no DCC records loaded after 31 July 2026.
+DCC_WEEKLY_LISTS = (
+    "https://www.dublincity.ie/planning-and-land-use/find-planning-application/"
+    "weeks-planning-applications-and-decisions"
+)
+DCC_LISTS = DATA / "dcc_lists"
+
 # ACP's names for the four authorities, which differ from NPAD's.
 ACP_AUTHORITIES = {
     "Dublin City Council": "DCC",

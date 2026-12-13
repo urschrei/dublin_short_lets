@@ -20,6 +20,11 @@ jobs:
       - name: Fetch urban area boundaries
         run: python3 scripts/fetch_boundaries.py
 
+      # DCC publishes its weekly lists for eight weeks only; each new list
+      # is archived as text. NPAD has no DCC records after July 2026.
+      - name: Archive DCC weekly planning lists
+        run: python3 scripts/fetch_dcc_lists.py
+
       - name: Fetch short-let applications
         run: python3 scripts/fetch_applications.py
 
