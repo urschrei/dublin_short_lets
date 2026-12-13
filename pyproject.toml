@@ -4,8 +4,14 @@ version = "0.1.0"
 description = "Data pipeline for short-term-letting planning applications in Dublin"
 requires-python = ">=3.11"
 # The fetch scripts use only the standard library so they run in CI
-# without installation.
-dependencies = []
+# without installation. These dependencies are for the GeoParquet export
+# that follows each fetch.
+dependencies = [
+    "numpy>=1.26",
+    "pyarrow>=17",
+    "pyproj>=3.6",
+    "shapely>=2.0",
+]
 
 [dependency-groups]
 dev = ["pytest>=8.0"]

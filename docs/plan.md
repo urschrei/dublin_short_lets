@@ -138,7 +138,9 @@ rather than SQL LIKE.
   empty in layer 0), 90 of 115; ACP case polygons for two appealed
   Fingal applications, as Fingal publishes none. Every outline contains
   its point. Outlines follow the filters and open the popup.
-- GeoParquet copies in ITM, as in the derelict repo.
+- [x] GeoParquet 1.1 copies in ITM of applications, sites, and urban
+  areas (`export_geoparquet.py`, adapted from the derelict repo);
+  deterministic for pinned versions.
 
 ## Open questions
 

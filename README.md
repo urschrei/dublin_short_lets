@@ -34,6 +34,10 @@ open questions.
   commit's hash
 - `data/history.json`: counts by outcome, inside and outside the
   restricted areas, recorded whenever they change (from 13 Dec 2026)
+- `data/<name>.parquet`: GeoParquet 1.1 copies of the three GeoJSON
+  layers, **in Irish Transverse Mercator (EPSG:2157), not WGS84**, so
+  areas and distances come out in metres. The CRS is in the file's `geo`
+  metadata, which GeoPandas, GDAL/QGIS, and DuckDB read
 - `feed.xml`: an Atom feed of the changelog, one entry per application
   added, removed, or changed
 - `data/review.csv`: the hand-review log, one row per application read,
@@ -78,8 +82,8 @@ the words, and NPAD's coverage of Dublin City Council is incomplete.
 
 ## Pipeline
 
-`scripts/fetch_boundaries.py` and `scripts/fetch_applications.py` use only
-the standard library. A GitHub Actions workflow runs them daily and
+The fetch scripts use only the standard library; the GeoParquet export
+needs pyarrow, pyproj, and shapely, and runs under uv. A GitHub Actions workflow runs them daily and
 commits only when the data changes. The NPAD service times out on text
 and authority filters, so the fetch lists every application in a Dublin
 envelope (an indexed query), reads descriptions in id batches, and
@@ -89,6 +93,7 @@ classifies them locally (about a minute).
 python3 scripts/fetch_boundaries.py
 python3 scripts/fetch_applications.py
 python3 scripts/fetch_sites.py
+uv run python scripts/export_geoparquet.py
 python3 scripts/track_changes.py   # changelog and history, after a fetch
 python3 scripts/build_feed.py
 uv run pytest
