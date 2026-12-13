@@ -1,5 +1,5 @@
 // Theme state and the colours map code needs. Colours are defined once, as
-// custom properties in css/style.css, and read here when the map is styled.
+// custom properties in css/input.css, and read here when the map is styled.
 
 export const OUTCOMES = [
   { id: "pending", label: "Pending" },
@@ -32,12 +32,12 @@ export function palette() {
     outcome: Object.fromEntries(OUTCOMES.map((o) => [o.id, cssVar(`--o-${o.id}`)])),
     restricted: cssVar("--restricted"),
     page: cssVar("--page"),
-    surface: cssVar("--surface-1"),
-    text: cssVar("--text-primary"),
-    secondary: cssVar("--text-secondary"),
-    muted: cssVar("--text-muted"),
-    gridline: cssVar("--gridline"),
+    surface: cssVar("--surface"),
     surface2: cssVar("--surface-2"),
+    text: cssVar("--ink"),
+    secondary: cssVar("--ink-2"),
+    muted: cssVar("--ink-3"),
+    gridline: cssVar("--rule"),
     basemap: isDark() ? BASEMAPS.dark : BASEMAPS.light,
   };
 }

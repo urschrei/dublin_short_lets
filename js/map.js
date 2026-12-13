@@ -148,10 +148,10 @@ function applicationPopup(props) {
   ]
     .filter(([href]) => /^https?:\/\//.test(href ?? ""))
     .map(([href, text]) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener">${escapeHtml(text)}</a>`);
-  const link = links.length ? `<p class="popup-links">${links.join(" · ")}</p>` : "";
-  const note = props.review_note ? `<p class="note">Review note: ${escapeHtml(props.review_note)}</p>` : "";
+  const link = links.length ? `<p class="flex flex-wrap gap-x-3">${links.join("")}</p>` : "";
+  const note = props.review_note ? `<p class="review-note">Review note: ${escapeHtml(props.review_note)}</p>` : "";
   return `<div class="popup">
-    <p class="popup-title">${escapeHtml(props.application_number)} · ${escapeHtml(AUTHORITY_LABEL[props.authority])}</p>
+    <p class="popup-title">${escapeHtml(props.application_number)}, ${escapeHtml(AUTHORITY_LABEL[props.authority])}</p>
     <p class="popup-address">${escapeHtml(props.address)}</p>
     <div class="badges">
       ${badge(p.outcome[props.outcome], outcome)}

@@ -5,8 +5,8 @@ import { AUTHORITY_LABEL, areaLabel, escapeHtml, formatDate } from "./format.js"
 import { OUTCOMES, OUTCOME_LABEL, palette } from "./theme.js";
 
 const COLUMNS = [
-  { key: "received_date", label: "Received", mono: true, value: (p) => p.received_date ?? "" },
-  { key: "application_number", label: "Application", mono: true, value: (p) => p.application_number },
+  { key: "received_date", label: "Received", nowrap: true, value: (p) => p.received_date ?? "" },
+  { key: "application_number", label: "Application", id: true, value: (p) => p.application_number },
   { key: "authority", label: "Council", value: (p) => AUTHORITY_LABEL[p.authority] },
   { key: "address", label: "Address", value: (p) => p.address ?? "" },
   { key: "area", label: "Area", value: (p) => areaLabel(p) },
@@ -33,7 +33,7 @@ function cell(column, props) {
   if (column.key === "received_date") return escapeHtml(formatDate(value));
   if (column.key === "outcome") {
     const colour = palette().outcome[props.outcome];
-    return `<span class="swatch" style="background:${colour}"></span> ${escapeHtml(value)}`;
+    return `<span class="inline-flex items-baseline gap-1.5"><span class="swatch" style="background:${colour}"></span>${escapeHtml(value)}</span>`;
   }
   return escapeHtml(value);
 }
@@ -52,7 +52,7 @@ function render() {
     .map(
       (f, i) =>
         `<tr tabindex="0" data-index="${i}">${COLUMNS.map(
-          (c) => `<td${c.mono ? ' class="mono"' : ""}>${cell(c, f.properties)}</td>`,
+          (c) => `<td${c.id ? ' class="id"' : c.nowrap ? ' class="whitespace-nowrap"' : ""}>${cell(c, f.properties)}</td>`,
         ).join("")}</tr>`,
     )
     .join("");

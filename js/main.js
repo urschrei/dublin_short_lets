@@ -1,5 +1,5 @@
 // Bootstrapping: load the data, wire the filters, and render the key
-// figures, map, chart, table, and recent changes.
+// figures, map, charts, table, and recent changes.
 
 import { initChart, refreshChart, setChartData } from "./chart.js";
 import { initStats, refreshStats, setStatsData } from "./stats.js";
@@ -59,12 +59,13 @@ function applyFilters() {
     `${shown.length} of ${all.length} applications shown`;
 }
 
-function kpi(label, value, sub) {
-  return `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub}</div></div>`;
+// One register row: the figure, what it counts, and a qualifying line.
+function entry(value, label, sub) {
+  return `<div><dt>${label}<span class="sub">${sub}</span></dt><dd>${value}</dd></div>`;
 }
 
 // Headline figures are for the whole dataset, not the current filter.
-function renderKpis() {
+function renderRegister() {
   const props = all.map((f) => f.properties);
   const inside = props.filter((p) => p.restricted);
   const count = (list, outcome) => list.filter((p) => p.outcome === outcome).length;
@@ -72,54 +73,61 @@ function renderKpis() {
   const recent = props.filter((p) => (p.received_date ?? "") >= RELEVANT_DATE);
   const recentInside = recent.filter((p) => p.restricted).length;
   const retention = props.filter((p) => p.retention);
-  const pending = count(props, "pending");
-  document.getElementById("kpis").innerHTML = [
-    kpi(
-      "Short-let applications",
-      props.length,
-      `${props.filter((p) => p.stl_tier === "explicit").length} name short-term letting; the rest are possible`,
-    ),
-    kpi("Inside restricted areas", inside.length, `${percent(inside.length, props.length)} of all applications`),
-    kpi(
-      "Refused, inside restricted areas",
+  const appeals = props.filter((p) => p.appeal_pending).length;
+  const explicit = props.filter((p) => p.stl_tier === "explicit").length;
+  document.getElementById("register").innerHTML = [
+    entry(props.length, "applications about short-term letting", `${explicit} name it; the rest describe holiday lets or similar`),
+    entry(inside.length, "inside restricted areas", `${percent(inside.length, props.length)} of all applications`),
+    entry(
       percent(count(inside, "refused"), decidedInside),
-      `of ${decidedInside} decided, counting appeals; ${count(inside, "granted")} granted, ${count(inside, "invalid")} more declared invalid`,
+      `refused, of ${decidedInside} decided inside restricted areas`,
+      `counting appeals; ${count(inside, "granted")} granted, ${count(inside, "invalid")} more declared invalid`,
     ),
-    kpi(
-      "Retention applications",
-      retention.length,
-      `${retention.filter((p) => p.restricted).length} inside restricted areas`,
+    entry(retention.length, "seek retention", `${retention.filter((p) => p.restricted).length} inside restricted areas`),
+    entry(
+      count(props, "pending"),
+      "awaiting a decision",
+      `${count(inside, "pending")} inside restricted areas${appeals ? `; ${appeals} under appeal` : ""}`,
     ),
-    kpi(
-      "Awaiting decision",
-      pending,
-      `${count(inside, "pending")} inside restricted areas` +
-        (props.some((p) => p.appeal_pending) ? `; ${props.filter((p) => p.appeal_pending).length} under appeal` : ""),
-    ),
-    kpi(
-      "Since 23 Oct 2026",
+    entry(
       recent.length,
-      `${recentInside} inside, ${recent.length - recentInside} outside; when the window to apply opened`,
+      "received since the window to apply opened",
+      `on 23 Oct 2026; ${recentInside} inside restricted areas, ${recent.length - recentInside} outside`,
     ),
   ].join("");
 }
 
+// Filter chips follow the chart's grouping: invalid, withdrawn, and other
+// share a colour, so they share a chip.
+const OUTCOME_CHIPS = [
+  { label: "Pending", outcomes: ["pending"] },
+  { label: "Granted", outcomes: ["granted"] },
+  { label: "Refused", outcomes: ["refused"] },
+  { label: "Split decision", outcomes: ["split"] },
+  { label: "Invalid or withdrawn", outcomes: ["invalid", "withdrawn", "other"] },
+];
+
 function renderOutcomeFilters() {
   const p = palette();
-  const counts = Object.fromEntries(OUTCOMES.map((o) => [o.id, 0]));
+  const counts = {};
   for (const f of all) counts[f.properties.outcome] = (counts[f.properties.outcome] ?? 0) + 1;
+  const chips = OUTCOME_CHIPS.map((c) => ({ ...c, count: c.outcomes.reduce((n, o) => n + (counts[o] ?? 0), 0) })).filter(
+    (c) => c.count,
+  );
   const list = document.getElementById("outcome-filters");
-  list.innerHTML = OUTCOMES.filter((o) => counts[o.id])
+  list.innerHTML = chips
     .map(
-      (o) => `<label><input type="checkbox" value="${o.id}" ${state.outcomes.has(o.id) ? "checked" : ""}>
-        <span class="swatch" style="background:${p.outcome[o.id]}"></span>${o.label}
-        <span class="count">${counts[o.id]}</span></label>`,
+      (c, i) => `<label class="chip"><input class="sr-only" type="checkbox" data-chip="${i}" ${state.outcomes.has(c.outcomes[0]) ? "checked" : ""}>
+        <span class="swatch" style="--swatch:${p.outcome[c.outcomes[0]]}"></span>${c.label}
+        <span class="count">${c.count}</span></label>`,
     )
     .join("");
   list.querySelectorAll("input").forEach((input) =>
     input.addEventListener("change", () => {
-      if (input.checked) state.outcomes.add(input.value);
-      else state.outcomes.delete(input.value);
+      for (const o of chips[Number(input.dataset.chip)].outcomes) {
+        if (input.checked) state.outcomes.add(o);
+        else state.outcomes.delete(o);
+      }
       applyFilters();
     }),
   );
@@ -151,12 +159,15 @@ function renderChanges(changelog, history) {
   ]);
   const since = history[0]?.date;
   if (!items.length) {
-    list.outerHTML = `<p class="empty-note">No changes recorded yet${since ? `; tracking began on ${formatDate(since)}` : ""}.</p>`;
+    list.outerHTML = `<p class="note">No changes recorded yet${since ? `; tracking began on ${formatDate(since)}` : ""}.</p>`;
     return;
   }
   list.innerHTML = items
     .slice(0, 40)
-    .map((item) => `<li><time>${formatDate(item.date)}</time>${item.text}</li>`)
+    .map(
+      (item) =>
+        `<li class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3"><time class="text-ink-3 tabular-nums" datetime="${escapeHtml(item.date)}">${formatDate(item.date)}</time><span>${item.text}</span></li>`,
+    )
     .join("");
 }
 
@@ -206,7 +217,7 @@ async function init() {
   all = applications.features;
   setAreas(areas);
   setSites(sites);
-  renderKpis();
+  renderRegister();
   renderOutcomeFilters();
   renderChanges(changelog, history);
   applyFilters();
