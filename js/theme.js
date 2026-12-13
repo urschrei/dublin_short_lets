@@ -31,6 +31,7 @@ export function palette() {
   return {
     outcome: Object.fromEntries(OUTCOMES.map((o) => [o.id, cssVar(`--o-${o.id}`)])),
     restricted: cssVar("--restricted"),
+    page: cssVar("--page"),
     surface: cssVar("--surface-1"),
     text: cssVar("--text-primary"),
     secondary: cssVar("--text-secondary"),

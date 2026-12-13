@@ -2,6 +2,7 @@
 // figures, map, chart, table, and recent changes.
 
 import { initChart, refreshChart, setChartData } from "./chart.js";
+import { initStats, refreshStats, setStatsData } from "./stats.js";
 import { AUTHORITY_LABEL, escapeHtml, formatDate, percent } from "./format.js";
 import { focusApplication, initMap, refreshMapStyle, setApplications, setAreas, setSites } from "./map.js";
 import { initTable, refreshTable, setTableRows } from "./table.js";
@@ -32,10 +33,10 @@ async function loadJson(path, fallback) {
   }
 }
 
-function matches(props) {
+function matches(props, { ignoreOutcome = false } = {}) {
   if (state.area === "inside" && !props.restricted) return false;
   if (state.area === "outside" && props.restricted) return false;
-  if (!state.outcomes.has(props.outcome)) return false;
+  if (!ignoreOutcome && !state.outcomes.has(props.outcome)) return false;
   if (state.retentionOnly && !props.retention) return false;
   if (state.authority !== "all" && props.authority !== state.authority) return false;
   if (state.query) {
@@ -50,6 +51,10 @@ function applyFilters() {
   setApplications({ type: "FeatureCollection", features: shown });
   setTableRows(shown);
   setChartData(shown);
+  setStatsData(
+    all.filter((f) => matches(f.properties, { ignoreOutcome: true })),
+    shown,
+  );
   document.getElementById("shown-count").textContent =
     `${shown.length} of ${all.length} applications shown`;
 }
@@ -181,11 +186,13 @@ async function init() {
   initMap();
   initTable(focusApplication);
   initChart(document.getElementById("chart"));
+  initStats(document.getElementById("refusals"), document.getElementById("times"));
   initThemeToggle(() => {
     refreshMapStyle();
     renderOutcomeFilters();
     refreshTable();
     refreshChart();
+    refreshStats();
   });
   wireFilters();
 

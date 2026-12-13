@@ -3,9 +3,9 @@
 // every number, so the tooltip never gates a value.
 
 import { formatDate } from "./format.js";
+import { el, roundedTop } from "./svg.js";
 import { OUTCOME_LABEL, palette } from "./theme.js";
 
-const SVG = "http://www.w3.org/2000/svg";
 const START = "2019-01"; // the first year with more than two applications
 
 // Stack groups, bottom up, in the key's order. Invalid, withdrawn, and other
@@ -41,19 +41,6 @@ let active = -1;
 const monthIndex = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
 const monthKey = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
-
-function el(name, attrs = {}, parent) {
-  const node = document.createElementNS(SVG, name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-  if (parent) parent.appendChild(node);
-  return node;
-}
-
-// A column segment with 4px rounded corners at the top only.
-function roundedTop(x, y, w, h, r) {
-  r = Math.min(r, w / 2, h);
-  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
-}
 
 function binModel(width) {
   const today = new Date();

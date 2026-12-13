@@ -116,8 +116,11 @@ will not fetch them from `file://`):
 python3 -m http.server 8000
 ```
 
-then open <http://localhost:8000/>. `?embed` shows the map alone, for
-iframes.
+then open <http://localhost:8000/>. Below the map are the monthly
+chart (`js/chart.js`), and the refusal share and decision times
+(`js/stats.js`); each follows the page filters and has a table of its
+numbers. The charts are plain SVG with no library. `?embed` shows the
+map alone, for iframes.
 
 ## Sources and licences
 

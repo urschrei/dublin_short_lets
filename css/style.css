@@ -707,6 +707,49 @@ select {
   text-align: left;
 }
 
+.stats-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.stats-card .chart-plot {
+  min-height: 120px;
+}
+
+.chart-row-label {
+  fill: var(--text-primary);
+  font: 400 13px var(--font-body);
+}
+
+.chart-row-label.strong {
+  font-weight: 600;
+}
+
+.chart-row-sub {
+  fill: var(--text-muted);
+  font: 400 11px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-value {
+  fill: var(--text-primary);
+  font: 600 12px var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-marker-text {
+  fill: var(--text-secondary);
+  font: 400 11px var(--font-body);
+}
+
+@media (max-width: 900px) {
+  .stats-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Table */
 
 .table-section {
@@ -793,6 +836,7 @@ body.embed .kpis,
 body.embed .panel,
 body.embed .table-section,
 body.embed .chart-section,
+body.embed .stats-section,
 body.embed .site-footer {
   display: none;
 }
@@ -820,4 +864,12 @@ body.embed #map {
   #map {
     height: 70vh;
   }
+}
+
+/* A page-coloured outline keeps chart labels legible where lines cross them. */
+.halo {
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }

@@ -119,7 +119,17 @@ rather than SQL LIKE.
   Outcome colours re-checked with a CVD validator: the dark-theme hues
   were re-stepped, and invalid and withdrawn now share one neutral
   (four hues and two greys cannot all be told apart).
-- [ ] Refusal rate by authority; decision times.
+- [x] Refusal rate by authority: refused share of decided applications
+  (counting appeal decisions), for all shown, inside and outside the
+  restricted areas, and each council. Follows the page filters except
+  outcome.
+- [x] Decision times: weekly histograms for council decisions (receipt to
+  decision) and appeal decisions (lodging to decision), stacked by
+  outcome, each with its own scale and a median line; reference lines
+  at 8 weeks (2000 Act s.34(8)) and 18 weeks (s.126 objective). Invalid
+  applications and one appeal with dates out of order are left out, and
+  the note says so. The 8 weeks is extended by further-information
+  requests, so the table's "within period" is not a lateness rate.
 - [x] Join ACP appeal cases on the case number in `appeal_ref`: 29 of 31
   appeals match (the other two were decided in 2009 and 2011, before the layer
   starts). ACP's decision is preferred; it corrected WEB2664/24 (NPAD:
