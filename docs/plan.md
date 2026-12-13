@@ -133,7 +133,11 @@ rather than SQL LIKE.
   descriptions quoted the notice's applicant, some of them private
   individuals. Earlier commits on this branch hold the unredacted text;
   rewrite or squash the history before the repo is made public.
-- Site polygons from NPAD layer 1 (`SiteId`) at high zoom.
+- [x] Site outlines at zoom 14 and above (`data/sites.geojson`): NPAD
+  layer 1 matched on application number and authority (`SiteId` is
+  empty in layer 0), 90 of 115; ACP case polygons for two appealed
+  Fingal applications, as Fingal publishes none. Every outline contains
+  its point. Outlines follow the filters and open the popup.
 - GeoParquet copies in ITM, as in the derelict repo.
 
 ## Open questions

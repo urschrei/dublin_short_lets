@@ -358,6 +358,12 @@ legend,
   border: 1.5px solid var(--restricted);
 }
 
+.swatch.site {
+  border-radius: 2px;
+  border: 1.5px solid var(--text-secondary);
+  background: transparent;
+}
+
 .swatch.area-other {
   border-radius: 2px;
   border: 1.5px dashed var(--text-muted);

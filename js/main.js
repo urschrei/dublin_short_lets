@@ -3,7 +3,7 @@
 
 import { initChart, refreshChart, setChartData } from "./chart.js";
 import { AUTHORITY_LABEL, escapeHtml, formatDate, percent } from "./format.js";
-import { focusApplication, initMap, refreshMapStyle, setApplications, setAreas } from "./map.js";
+import { focusApplication, initMap, refreshMapStyle, setApplications, setAreas, setSites } from "./map.js";
 import { initTable, refreshTable, setTableRows } from "./table.js";
 import { OUTCOMES, OUTCOME_LABEL, initThemeToggle, palette } from "./theme.js";
 
@@ -189,14 +189,16 @@ async function init() {
   });
   wireFilters();
 
-  const [applications, areas, changelog, history] = await Promise.all([
+  const [applications, areas, changelog, history, sites] = await Promise.all([
     loadJson("data/applications.geojson"),
     loadJson("data/urban_areas.geojson"),
     loadJson("data/changelog.json", []),
     loadJson("data/history.json", []),
+    loadJson("data/sites.geojson", { type: "FeatureCollection", features: [] }),
   ]);
   all = applications.features;
   setAreas(areas);
+  setSites(sites);
   renderKpis();
   renderOutcomeFilters();
   renderChanges(changelog, history);

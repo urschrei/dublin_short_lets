@@ -1,5 +1,6 @@
 // MapLibre map: urban areas (restricted ones tinted), application points
-// coloured by outcome with retention as a dark ring, and popups.
+// coloured by outcome with retention as a dark ring, site outlines when
+// zoomed in, and popups.
 
 import { AUTHORITY_LABEL, areaLabel, escapeHtml, formatDate } from "./format.js";
 import { OUTCOMES, OUTCOME_LABEL, palette } from "./theme.js";
@@ -21,6 +22,9 @@ export function applicationKey(props) {
   return `${props.authority} ${props.application_number}`;
 }
 let areas = { type: "FeatureCollection", features: [] };
+let allSites = [];
+let sites = { type: "FeatureCollection", features: [] };
+const SITE_MIN_ZOOM = 14;
 
 // Area outlines go under the basemap's labels so place names stay
 // readable; the points go above them.
@@ -80,6 +84,23 @@ function addLayers() {
     beforeLabels,
   );
 
+  // Site outlines from NPAD (or ACP's case polygon) once streets are legible.
+  map.addSource("sites", { type: "geojson", data: sites });
+  map.addLayer({
+    id: "sites-fill",
+    type: "fill",
+    source: "sites",
+    minzoom: SITE_MIN_ZOOM,
+    paint: { "fill-color": outcomeColour(p), "fill-opacity": 0.15 },
+  });
+  map.addLayer({
+    id: "sites-line",
+    type: "line",
+    source: "sites",
+    minzoom: SITE_MIN_ZOOM,
+    paint: { "line-color": outcomeColour(p), "line-width": 1.5 },
+  });
+
   map.addSource("applications", { type: "geojson", data: applications });
   const retention = ["==", ["get", "retention"], true];
   map.addLayer({
@@ -88,7 +109,7 @@ function addLayers() {
     source: "applications",
     paint: {
       "circle-color": outcomeColour(p),
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 13, 6, 17, 10],
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 3.5, 13, 6, 17, 6.5],
       "circle-stroke-color": ["case", retention, p.text, p.surface],
       "circle-stroke-width": ["case", retention, 2, 1],
     },
@@ -170,7 +191,7 @@ export function initMap() {
 
   // One handler, so a point inside an area opens the point, not the area.
   map.on("click", (e) => {
-    const [app] = map.queryRenderedFeatures(e.point, { layers: ["applications"] });
+    const [app] = map.queryRenderedFeatures(e.point, { layers: ["applications", "sites-fill"] });
     const feature = app && byKey.get(applicationKey(app.properties));
     if (feature) {
       showPopup(feature.geometry.coordinates, applicationPopup(feature.properties));
@@ -181,6 +202,8 @@ export function initMap() {
   });
   map.on("mouseenter", "applications", () => (map.getCanvas().style.cursor = "pointer"));
   map.on("mouseleave", "applications", () => (map.getCanvas().style.cursor = ""));
+  map.on("mouseenter", "sites-fill", () => (map.getCanvas().style.cursor = "pointer"));
+  map.on("mouseleave", "sites-fill", () => (map.getCanvas().style.cursor = ""));
 }
 
 export function setAreas(collection) {
@@ -188,10 +211,22 @@ export function setAreas(collection) {
   map.getSource("areas")?.setData(areas);
 }
 
+// Outlines follow the filters: only shown applications keep theirs.
+function filterSites() {
+  sites = { type: "FeatureCollection", features: allSites.filter((f) => byKey.has(applicationKey(f.properties))) };
+  map.getSource("sites")?.setData(sites);
+}
+
+export function setSites(collection) {
+  allSites = collection.features;
+  filterSites();
+}
+
 export function setApplications(collection) {
   applications = collection;
   byKey = new Map(collection.features.map((f) => [applicationKey(f.properties), f]));
   map.getSource("applications")?.setData(applications);
+  filterSites();
 }
 
 export function focusApplication(feature) {

@@ -11,6 +11,8 @@ NPAD_POINTS = (
     "https://services.arcgis.com/NzlPQPKn5QF9v2US/ArcGIS/rest/services/"
     "IrishPlanningApplications/FeatureServer/0"
 )
+# Layer 1 of the same service: site outlines, matched on application number.
+NPAD_SITES = NPAD_POINTS[:-1] + "1"
 
 # Tailte Eireann / CSO: CSO Urban Areas - National Statistical Boundaries -
 # 2022 - Ungeneralised, CC BY 4.0. ArcGIS item 8e526e870da5496994fb3cf2f98a02c2,

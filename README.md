@@ -20,6 +20,11 @@ open questions.
 
 - `data/applications.geojson`: one point per application (WGS84)
 - `data/applications.csv`: the same attributes as a table
+- `data/sites.geojson`: site outlines (WGS84) for 92 of the 115
+  applications, from NPAD's site layer, or for two appealed Fingal
+  applications A Coimisiún Pleanála's case polygon (`source`); Fingal
+  publishes no outlines to NPAD. Each outline contains its application's
+  point
 - `data/urban_areas.geojson`: CSO 2022 urban areas around Dublin
   (WGS84), with `restricted` and the Act's population figure
 - `data/changelog.json`: one entry per refresh that changed anything,
@@ -83,6 +88,7 @@ classifies them locally (about a minute).
 ```sh
 python3 scripts/fetch_boundaries.py
 python3 scripts/fetch_applications.py
+python3 scripts/fetch_sites.py
 python3 scripts/track_changes.py   # changelog and history, after a fetch
 python3 scripts/build_feed.py
 uv run pytest

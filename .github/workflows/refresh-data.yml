@@ -23,6 +23,9 @@ jobs:
       - name: Fetch short-let applications
         run: python3 scripts/fetch_applications.py
 
+      - name: Fetch site outlines
+        run: python3 scripts/fetch_sites.py
+
       - name: Commit and push if data changed
         run: |
           if git diff --quiet -- data/; then
