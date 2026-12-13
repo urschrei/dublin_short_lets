@@ -1,5 +1,75 @@
 [
  {
+  "added": [
+   {
+    "address": "Apartment 20, Block A, (17-28) Blackhall Green, Blackhall Place, Stoneybatter, Dublin 7, D07 PP63",
+    "application_number": "5261/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-02",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "10, Cathedral Street, Dublin 1, D01 YR70",
+    "application_number": "WEB3662/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-10-30",
+    "restricted": true,
+    "retention": false
+   },
+   {
+    "address": "Nos. 1-110, 42-76 St. Augustine Street, Dublin 8.",
+    "application_number": "WEB3878/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-11-24",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "Nos. 1-6, 8-23 and 25-37 Christchurch Hall, High Street, Dublin 8",
+    "application_number": "WEB3886/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-11-24",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "Apartment 15, The Clayton, The Gasworks, Barrow Street, Dublin 4, D04 XW63",
+    "application_number": "WEB3970/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-01",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "59, Ringsend Road, Dublin 4",
+    "application_number": "WEB3996/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-04",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "Apartment 33, Millenium Tower, Charlotte Quay, Dublin 4",
+    "application_number": "WEB3997/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-04",
+    "restricted": true,
+    "retention": true
+   }
+  ],
+  "changed": [],
+  "date": "2026-12-13T23:13Z",
+  "removed": []
+ },
+ {
   "added": [],
   "changed": [
    {

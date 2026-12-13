@@ -36,5 +36,24 @@
    "split": 1,
    "withdrawn": 3
   }
+ },
+ {
+  "date": "2026-12-13T23:13Z",
+  "inside": {
+   "granted": 15,
+   "invalid": 22,
+   "pending": 9,
+   "refused": 36,
+   "split": 2,
+   "withdrawn": 5
+  },
+  "outside": {
+   "granted": 7,
+   "invalid": 2,
+   "pending": 1,
+   "refused": 19,
+   "split": 1,
+   "withdrawn": 3
+  }
  }
 ]

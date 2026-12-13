@@ -7,6 +7,12 @@ decisions in data/review.csv, tags each match with the urban area
 containing it and whether that area is restricted under the 2026 Act, and
 writes:
 
+Dublin City Council applications received since NPAD last loaded DCC data
+(31 July 2026) are read from the council's weekly lists, archived in
+data/dcc_lists/ by fetch_dcc_lists.py. The lists have no coordinates: such
+an application is published only when data/locations.csv gives its point.
+``source`` says where each record comes from.
+
 Appeal decisions are joined from A Coimisiún Pleanála's case layer on the
 case number in NPAD's appeal reference; ACP's record is preferred, as
 NPAD's lags it.
@@ -31,11 +37,10 @@ import collections
 import csv
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import arcgis
 import geometry
-from redact import redact_applicant, suspect
 from classify import (
     appeal_case_id,
     includes_retention,
@@ -44,10 +49,21 @@ from classify import (
     standing_outcome,
     stl_tier,
 )
-from config import ACP_AUTHORITIES, ACP_CASES, AUTHORITIES, DATA, DUBLIN_BBOX, NPAD_POINTS
+from config import (
+    ACP_AUTHORITIES,
+    ACP_CASES,
+    AUTHORITIES,
+    DATA,
+    DCC_LISTS,
+    DUBLIN_BBOX,
+    NPAD_POINTS,
+)
+from dcc_lists import eircode, iso, records
+from redact import redact_applicant, suspect
 
 URBAN_AREAS_PATH = DATA / "urban_areas.geojson"
 REVIEW_PATH = DATA / "review.csv"
+LOCATIONS_PATH = DATA / "locations.csv"
 GEOJSON_PATH = DATA / "applications.geojson"
 CSV_PATH = DATA / "applications.csv"
 
@@ -80,6 +96,7 @@ DATE_FIELDS = {
 CSV_COLUMNS = [
     "authority",
     "application_number",
+    "source",
     "received_date",
     "address",
     "eircode",
@@ -127,7 +144,7 @@ def clean(value):
 def iso_date(ms):
     if ms is None:
         return None
-    return datetime.fromtimestamp(ms / 1000, timezone.utc).date().isoformat()
+    return datetime.fromtimestamp(ms / 1000, UTC).date().isoformat()
 
 
 def load_review() -> dict:
@@ -155,6 +172,50 @@ def load_review() -> dict:
     return review
 
 
+def load_locations() -> dict:
+    """(authority code, application number) -> (longitude, latitude)."""
+    if not LOCATIONS_PATH.exists():
+        return {}
+    with LOCATIONS_PATH.open(newline="") as fh:
+        return {
+            (row["authority"].strip(), row["application_number"].strip()): (
+                float(row["longitude"]),
+                float(row["latitude"]),
+            )
+            for row in csv.DictReader(fh)
+        }
+
+
+def list_applications() -> dict:
+    """DCC applications in the archived weekly lists, by application number.
+
+    Each value is the entry from the list of applications received, with
+    ``Decision`` and ``Decision Date`` added from a later decisions list.
+    """
+    received, decided = {}, {}
+    for path in sorted(DCC_LISTS.glob("*.txt")):
+        for entry in records(path.read_text()):
+            number = clean(entry.get("Application Number"))
+            if not number:
+                continue
+            if entry.get("Registration Date") and entry.get("Application Type"):
+                received.setdefault(number, entry)
+            elif entry.get("Decision"):
+                decided[number] = entry
+    for number, entry in received.items():
+        if number in decided:
+            entry["Decision"] = decided[number]["Decision"]
+            entry["Decision Date"] = decided[number].get("Decision Date")
+    return received
+
+
+def list_tier(entry: dict) -> str | None:
+    """Classify a list entry. DCC's ``Retention (STL)`` type is explicit."""
+    if "(STL)" in (entry.get("Application Type") or "").upper():
+        return "explicit"
+    return stl_tier(entry.get("Proposal"))
+
+
 def load_urban_areas() -> list:
     areas = json.loads(URBAN_AREAS_PATH.read_text())["features"]
     return [(a, geometry.bbox(a["geometry"])) for a in areas]
@@ -167,11 +228,17 @@ def urban_area_at(areas, lon, lat):
     return None
 
 
-def scan(url: str, ids: list[int], review: dict) -> tuple[dict, collections.Counter]:
-    """Return {OBJECTID: tier} for matching applications, and scan counts."""
-    rows = arcgis.features_by_id(url, ids, {"outFields": SCAN_FIELDS, "returnGeometry": "false"})
+def scan(
+    url: str, ids: list[int], review: dict
+) -> tuple[dict, collections.Counter, set]:
+    """Return {OBJECTID: tier} for matching applications, scan counts, and
+    the (authority, application number) of every Dublin application."""
+    rows = arcgis.features_by_id(
+        url, ids, {"outFields": SCAN_FIELDS, "returnGeometry": "false"}
+    )
     counts = collections.Counter()
     matched = {}
+    seen = set()
     for row in rows:
         attrs = row["attributes"]
         authority = AUTHORITIES.get(clean(attrs["PlanningAuthority"]))
@@ -179,13 +246,14 @@ def scan(url: str, ids: list[int], review: dict) -> tuple[dict, collections.Coun
             continue
         counts[authority] += 1
         key = (authority, clean(attrs["ApplicationNumber"]))
+        seen.add(key)
         decision = review.get(key, (None,))[0]
         tier = stl_tier(attrs["DevelopmentDescription"])
         if decision == "include":
             matched[attrs["OBJECTID"]] = tier or "curated"
         elif tier and decision != "exclude":
             matched[attrs["OBJECTID"]] = tier
-    return matched, counts
+    return matched, counts, seen
 
 
 def fetch_acp_cases(refs) -> dict:
@@ -208,26 +276,28 @@ def fetch_acp_cases(refs) -> dict:
     return cases
 
 
-def build_feature(record: dict, tier: str, areas, review: dict, acp_cases: dict) -> dict:
+def build_feature(
+    record: dict, tier: str, areas, review: dict, acp_cases: dict
+) -> dict:
     attrs = record["attributes"]
     props = {out: clean(attrs.get(src)) for src, out in FIELDS.items()}
     props.update({out: iso_date(attrs.get(src)) for src, out in DATE_FIELDS.items()})
     props["authority"] = AUTHORITIES[props["planning_authority"]]
     props["description"] = redact_applicant(props["description"])
-    decision, note = review.get((props["authority"], props["application_number"]), (None, None))
-    lon = round(record["geometry"]["x"], 6)
-    lat = round(record["geometry"]["y"], 6)
-    area = urban_area_at(areas, lon, lat)
     council = normalise_decision(props["decision"])
     if council == "pending" and props["withdrawn_date"]:
         council = "withdrawn"
     case_id = appeal_case_id(props["appeal_ref"])
     case = acp_cases.get(case_id)
     if case and ACP_AUTHORITIES.get(case["PLANINGATY"]) != props["authority"]:
-        print(f"warning: ACP case {case_id} is for {case['PLANINGATY']}, not {props['authority']}")
+        print(
+            f"warning: ACP case {case_id} is for {case['PLANINGATY']}, not {props['authority']}"
+        )
         case = None
     appeal, appeal_pending = resolve_appeal(
-        props["appeal_ref"], props["appeal_decision"], clean(case["DECISION"]) if case else None
+        props["appeal_ref"],
+        props["appeal_decision"],
+        clean(case["DECISION"]) if case else None,
     )
     props.update(
         {
@@ -237,17 +307,66 @@ def build_feature(record: dict, tier: str, areas, review: dict, acp_cases: dict)
             "acp_lodged_date": iso_date(case["LODGEDON"]) if case else None,
             "acp_link": clean(case["LINKABPWEB"]) if case else None,
             "appeal_pending": appeal_pending,
+            "council_outcome": council,
+            "appeal_outcome": appeal,
+            "outcome": standing_outcome(council, appeal, appeal_pending),
+            "source": "npad",
         }
     )
+    return finish(
+        props, tier, record["geometry"]["x"], record["geometry"]["y"], areas, review
+    )
+
+
+def build_list_feature(
+    number: str, entry: dict, tier: str, point, areas, review: dict
+) -> dict:
+    """Build a feature from a DCC weekly list entry and its point."""
+    props = {out: None for out in FIELDS.values()}
+    props.update({out: None for out in DATE_FIELDS.values()})
+    council = normalise_decision(clean(entry.get("Decision")))
+    props.update(
+        {
+            "planning_authority": "Dublin City Council",
+            "authority": "DCC",
+            "application_number": number,
+            "application_type": clean(entry.get("Application Type")),
+            "description": redact_applicant(clean(entry.get("Proposal"))),
+            "address": clean(entry.get("Location")),
+            "eircode": eircode(entry.get("Location")),
+            "received_date": iso(entry.get("Registration Date")),
+            "decision": clean(entry.get("Decision")),
+            "decision_date": iso(entry.get("Decision Date")),
+            "acp_case": None,
+            "acp_decision": None,
+            "acp_decision_date": None,
+            "acp_lodged_date": None,
+            "acp_link": None,
+            "appeal_pending": False,
+            "council_outcome": council,
+            "appeal_outcome": None,
+            "outcome": standing_outcome(council, None, False),
+            "source": "dcc_weekly_list",
+        }
+    )
+    return finish(props, tier, *point, areas, review)
+
+
+def finish(props: dict, tier: str, lon: float, lat: float, areas, review: dict) -> dict:
+    """Add review, retention, and urban area, and wrap the feature."""
+    decision, note = review.get(
+        (props["authority"], props["application_number"]), (None, None)
+    )
+    lon, lat = round(lon, 6), round(lat, 6)
+    area = urban_area_at(areas, lon, lat)
     props.update(
         {
             "stl_tier": tier,
             "reviewed": decision == "include",
             "review_note": note,
-            "retention": includes_retention(props["application_type"], props["description"]),
-            "council_outcome": council,
-            "appeal_outcome": appeal,
-            "outcome": standing_outcome(council, appeal, appeal_pending),
+            "retention": includes_retention(
+                props["application_type"], props["description"]
+            ),
             "urban_area": area["urban_area_name"] if area else None,
             "restricted": bool(area and area["restricted"]),
             "longitude": lon,
@@ -280,23 +399,51 @@ def main() -> None:
         },
     )
     review = load_review()
-    matched, counts = scan(url, ids, review)
-    records = arcgis.features_by_id(
-        url, sorted(matched), {"outFields": "*", "outSR": "4326", "returnGeometry": "true"}
+    matched, counts, seen = scan(url, ids, review)
+    npad = arcgis.features_by_id(
+        url,
+        sorted(matched),
+        {"outFields": "*", "outSR": "4326", "returnGeometry": "true"},
     )
     areas = load_urban_areas()
-    acp_cases = fetch_acp_cases(r["attributes"].get("AppealRefNumber") for r in records)
-    features = sorted(
-        (build_feature(r, matched[r["attributes"]["OBJECTID"]], areas, review, acp_cases) for r in records),
-        key=sort_key,
+    acp_cases = fetch_acp_cases(r["attributes"].get("AppealRefNumber") for r in npad)
+    features = [
+        build_feature(r, matched[r["attributes"]["OBJECTID"]], areas, review, acp_cases)
+        for r in npad
+    ]
+    locations = load_locations()
+    unlocated = []
+    for number, entry in sorted(list_applications().items()):
+        key = ("DCC", number)
+        tier = list_tier(entry)
+        decision = review.get(key, (None,))[0]
+        if key in seen or decision == "exclude" or not (tier or decision == "include"):
+            continue
+        if key not in locations:
+            unlocated.append(number)
+            continue
+        features.append(
+            build_list_feature(
+                number, entry, tier or "curated", locations[key], areas, review
+            )
+        )
+    features.sort(key=sort_key)
+
+    keys = [
+        (f["properties"]["authority"], f["properties"]["application_number"])
+        for f in features
+    ]
+    duplicates = [k for k, n in collections.Counter(keys).items() if n > 1]
+    unused = sorted(
+        k for k, (d, _) in review.items() if d == "include" and k not in set(keys)
     )
 
-    keys = [(f["properties"]["authority"], f["properties"]["application_number"]) for f in features]
-    duplicates = [k for k, n in collections.Counter(keys).items() if n > 1]
-    unused = sorted(k for k, (d, _) in review.items() if d == "include" and k not in set(keys))
-
     GEOJSON_PATH.write_text(
-        json.dumps({"type": "FeatureCollection", "features": features}, sort_keys=True, indent=1)
+        json.dumps(
+            {"type": "FeatureCollection", "features": features},
+            sort_keys=True,
+            indent=1,
+        )
         + "\n"
     )
     with CSV_PATH.open("w", newline="") as fh:
@@ -306,23 +453,40 @@ def main() -> None:
             writer.writerow({c: feature["properties"].get(c) for c in CSV_COLUMNS})
 
     tiers = collections.Counter(f["properties"]["stl_tier"] for f in features)
+    sources = collections.Counter(f["properties"]["source"] for f in features)
     restricted = sum(f["properties"]["restricted"] for f in features)
-    print(f"scanned {sum(counts.values())} Dublin applications: {dict(sorted(counts.items()))}")
-    unreviewed = sorted(k for k, f in zip(keys, features) if not f["properties"]["reviewed"])
-    print(f"{len(features)} short-let applications ({dict(tiers)}), {restricted} in restricted areas")
+    print(
+        f"scanned {sum(counts.values())} Dublin applications: {dict(sorted(counts.items()))}"
+    )
+    unreviewed = sorted(
+        k for k, f in zip(keys, features) if not f["properties"]["reviewed"]
+    )
+    print(
+        f"{len(features)} short-let applications ({dict(tiers)}; {dict(sources)}), {restricted} in restricted areas"
+    )
     appeals = [f["properties"] for f in features if f["properties"]["appeal_ref"]]
     print(
         f"{len(appeals)} appealed: {sum(bool(p['acp_case']) for p in appeals)} found in ACP's cases, "
         f"{sum(p['appeal_pending'] for p in appeals)} pending"
     )
-    print(f"{len(unreviewed)} awaiting review" + (f": {unreviewed}" if unreviewed else ""))
-    suspects = sorted(k for k, f in zip(keys, features) if suspect(f["properties"]["description"]))
+    print(
+        f"{len(unreviewed)} awaiting review" + (f": {unreviewed}" if unreviewed else "")
+    )
+    suspects = sorted(
+        k for k, f in zip(keys, features) if suspect(f["properties"]["description"])
+    )
     if suspects:
         print(f"warning: descriptions that may still name an applicant: {suspects}")
     if duplicates:
         print(f"warning: duplicate application numbers: {duplicates}")
     if unused:
-        print(f"warning: reviewed inclusions not found in NPAD: {unused}")
+        print(
+            f"warning: reviewed inclusions not found in NPAD or the DCC lists: {unused}"
+        )
+    if unlocated:
+        print(
+            f"warning: DCC list applications held back until data/locations.csv gives a point: {unlocated}"
+        )
 
 
 if __name__ == "__main__":

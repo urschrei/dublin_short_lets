@@ -20,7 +20,7 @@ open questions.
 
 - `data/applications.geojson`: one point per application (WGS84)
 - `data/applications.csv`: the same attributes as a table
-- `data/sites.geojson`: site outlines (WGS84) for 92 of the 115
+- `data/sites.geojson`: site outlines (WGS84) for 92 of the 122
   applications, from NPAD's site layer, or for two appealed Fingal
   applications A Coimisiún Pleanála's case polygon (`source`); Fingal
   publishes no outlines to NPAD. Each outline contains its application's
@@ -43,11 +43,22 @@ open questions.
 - `data/review.csv`: the hand-review log, one row per application read,
   with an `include` or `exclude` decision and a note (required for
   exclusions)
+- `data/dcc_lists/`: Dublin City Council's weekly planning lists as text,
+  one file per area per week (from the week of 12 October 2026), with
+  applicant fields removed
+- `data/locations.csv`: points for applications that come from the DCC
+  lists, which give no coordinates, with their precision (`address` or
+  `street`) and source
 
 Each application carries:
 
+- `source`: `npad`, or `dcc_weekly_list` for a Dublin City Council
+  application received after NPAD's last DCC load (31 July 2026). These
+  have no NPAD-only fields (link, site, NPAD appeal fields), and their
+  point comes from `data/locations.csv`
 - `stl_tier`: `explicit` (the description names short-term letting, a
-  short let, Airbnb, or 21 nights), `possible` (holiday lets, tourist
+  short let, Airbnb, or 21 nights, or DCC lists the application as
+  `Retention (STL)`), `possible` (holiday lets, tourist
   accommodation, serviced, self-catering, or short-stay apartments), or
   `curated` (added by review though the classifier missed it)
 - `reviewed`, `review_note`: whether a person has read the application,
@@ -78,7 +89,10 @@ matches are published before review. The refresh warns about any
 description that still opens "I," or "We,".
 
 Counts are a floor: an application is found only if its description uses
-the words, and NPAD's coverage of Dublin City Council is incomplete.
+the words. NPAD has no Dublin City Council applications before 2019 and
+none received after July 2026; the DCC weekly lists cover the second gap
+from the week of 12 October 2026. See
+[the identification review](docs/identification-review.md).
 
 ## Pipeline
 
@@ -91,6 +105,7 @@ classifies them locally (about a minute).
 
 ```sh
 python3 scripts/fetch_boundaries.py
+python3 scripts/fetch_dcc_lists.py   # weekly lists: run at least weekly
 python3 scripts/fetch_applications.py
 python3 scripts/fetch_sites.py
 uv run python scripts/export_geoparquet.py
@@ -103,7 +118,8 @@ To review a new match, or correct a classification, add a row to
 `data/review.csv`. The review so far excludes hostels, guesthouses,
 student and emergency accommodation, uses ancillary to an institution,
 and conversions from short-stay back to long-term residential use; see
-the notes in the file.
+the notes in the file. A DCC list application that matches is held back,
+with a warning, until `data/locations.csv` gives its point.
 
 ## Site
 
@@ -142,4 +158,5 @@ CI fails if `css/site.css` is out of date.
 - CSO Urban Areas - National Statistical Boundaries - 2022 - Ungeneralised,
   Central Statistics Office and Tailte Eireann, CC BY 4.0
 - Cases 2016 onwards, A Coimisiún Pleanála, CC BY 4.0
+- Weekly planning lists, Dublin City Council (no licence stated)
 - Short-Term Letting and Tourism Act 2026 (No. 40 of 2026)

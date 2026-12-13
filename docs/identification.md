@@ -43,6 +43,16 @@ authority. Spatial and object-id queries are indexed. The fetch therefore:
 A record with no geometry cannot be selected by the envelope. How many
 Dublin records lack geometry is not known.
 
+NPAD has no DCC records loaded after 31 July 2026. For DCC applications
+received since then, the pipeline also reads the council's weekly lists:
+
+1. `scripts/fetch_dcc_lists.py` downloads each list on the council's
+   page that is not yet in `data/dcc_lists/`, and writes it as text
+   without the applicant fields.
+2. `fetch_applications.py` reads every archived list, takes the entries
+   from the lists of applications received, and adds any later decision.
+3. Entries whose application number NPAD already holds are skipped.
+
 ## Classification
 
 `stl_tier(description)` returns `explicit`, `possible`, or `None`. The
@@ -58,6 +68,9 @@ The description names short-term letting. Any one of these matches:
 | `short let`, `short lets`, `short letting`, `shortlet` | "use as a short let apartment" |
 | `airbnb`, `air bnb` | "use of the dwelling for Airbnb" |
 | `21 nights`, `twenty-one nights` | "letting for periods of 21 nights or less" |
+
+An entry in DCC's weekly lists with the application type
+`Retention (STL)` is explicit whatever its description says.
 
 An explicit match is always kept by the rules. Only review can remove it.
 
@@ -125,11 +138,20 @@ ancillary to another use (a prayer hall, a retreat), conditions or
 declarations that mention short lets only to rule them out, and
 conversions from short-stay units back to long-term homes.
 
+## Location
+
+NPAD gives each application a point. The DCC lists do not: a matching
+list entry is published only when `data/locations.csv` has a row for it,
+with a longitude, latitude, precision (`address` or `street`), and a note
+on the source of the point. Until then the fetch warns that it holds the
+entry back.
+
 ## Redaction
 
 `scripts/redact.py` replaces the applicant clause of a statutory notice
 copied into the description ("We, NAME, intend to apply") with
-`[applicant]`. The refresh warns about any description that still opens
+`[applicant]`, at the start of the description or after any heading that
+ends in a colon or full stop. The refresh warns about any description that still opens
 "I," or "We,". Applicant name and address fields are never fetched into
 the output.
 
