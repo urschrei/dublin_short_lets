@@ -1,9 +1,10 @@
 // Applications by month received, stacked by outcome, with policy dates
-// marked. Follows the page filters. Hand-drawn SVG; a table view carries
-// every number, so the tooltip never gates a value.
+// marked. Follows the page filters. A table view carries every number, so
+// the tooltip never gates a value.
 
+import * as d3 from "d3";
 import { formatDate } from "./format.js";
-import { el, roundedTop } from "./svg.js";
+import { fillTable, roundedTop } from "./svg.js";
 import { OUTCOME_LABEL, palette } from "./theme.js";
 
 const START = "2019-01"; // the first year with more than two applications
@@ -29,9 +30,10 @@ const MARKERS = [
   { date: "2028-10-22", text: "The window to apply outside restricted areas closes" },
 ];
 
-const MARGIN = { top: 34, right: 10, bottom: 26, left: 30 };
-const PLOT_HEIGHT = 200;
+const MARGIN = { top: 34, right: 10, bottom: 26, left: 32 };
+const PLOT_HEIGHT = 220;
 const MIN_BAND = 6; // narrower monthly columns switch the chart to quarters
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
 let root;
 let features = [];
@@ -39,8 +41,6 @@ let model;
 let active = -1;
 
 const monthIndex = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
-const monthKey = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"];
 
 function binModel(width) {
   const today = new Date();
@@ -51,10 +51,11 @@ function binModel(width) {
   const plotWidth = width - MARGIN.left - MARGIN.right;
   const step = plotWidth / (latest - first + 1) < MIN_BAND ? 3 : 1;
   const start = first - (first % step);
-  const bins = [];
-  for (let i = start; i <= latest; i += step) {
-    bins.push({ index: i, counts: Object.fromEntries(TABLE_OUTCOMES.map((o) => [o, 0])), total: 0 });
-  }
+  const bins = d3.range(start, latest + 1, step).map((index) => ({
+    index,
+    counts: Object.fromEntries(TABLE_OUTCOMES.map((o) => [o, 0])),
+    total: 0,
+  }));
   let earlier = 0;
   let earliest = null;
   for (const p of dated) {
@@ -78,14 +79,6 @@ function binLabel(bin, step) {
   return `${MONTHS[bin.index % 12]} ${year}`;
 }
 
-function niceScale(max) {
-  const stepSize = max <= 6 ? 1 : max <= 12 ? 2 : max <= 30 ? 5 : 10;
-  const top = Math.max(stepSize * Math.ceil(max / stepSize), 4);
-  const ticks = [];
-  for (let t = 0; t <= top; t += stepSize) ticks.push(t);
-  return { top, ticks };
-}
-
 // Fractional month position of an ISO date, for marker placement.
 function datePosition(iso) {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -94,106 +87,177 @@ function datePosition(iso) {
 }
 
 function draw() {
-  const width = root.querySelector(".chart-plot").clientWidth;
+  const plot = root.querySelector(".chart-plot");
+  const width = plot.clientWidth;
   if (!width) return;
   model = binModel(width);
   const { bins, step, start, end } = model;
   const p = palette();
-  const plotWidth = width - MARGIN.left - MARGIN.right;
-  const band = plotWidth / bins.length;
-  const colWidth = Math.max(1, Math.min(24, band - 2));
-  const { top, ticks } = niceScale(Math.max(0, ...bins.map((b) => b.total)));
-  const unit = PLOT_HEIGHT / top;
   const baseline = MARGIN.top + PLOT_HEIGHT;
-  const x = (monthPos) => MARGIN.left + ((monthPos - start) / step) * band;
+  const x = d3.scaleLinear().domain([start, end]).range([MARGIN.left, width - MARGIN.right]);
+  const band = x(start + step) - x(start);
+  const colWidth = Math.max(1, Math.min(24, band - 2));
+  const y = d3
+    .scaleLinear()
+    .domain([0, Math.max(4, d3.max(bins, (b) => b.total) ?? 0)])
+    .nice()
+    .range([baseline, MARGIN.top]);
+  const ticks = y.ticks(5).filter(Number.isInteger);
+  const unitName = step === 3 ? "quarter" : "month";
 
-  const svg = el("svg", {
-    width,
-    height: MARGIN.top + PLOT_HEIGHT + MARGIN.bottom,
-    tabindex: 0,
-    role: "img",
-    "aria-label": `Applications by ${step === 3 ? "quarter" : "month"} received, stacked by outcome. Use the left and right arrow keys to read each ${step === 3 ? "quarter" : "month"}; the table below has every number.`,
-  });
+  const svg = d3
+    .create("svg")
+    .attr("width", width)
+    .attr("height", baseline + MARGIN.bottom)
+    .attr("tabindex", 0)
+    .attr("role", "img")
+    .attr(
+      "aria-label",
+      `Applications by ${unitName} received, stacked by outcome. Use the left and right arrow keys to read each ${unitName}; the table below has every number.`,
+    );
 
-  const hover = el("rect", { y: MARGIN.top, width: band, height: PLOT_HEIGHT, fill: p.surface2, visibility: "hidden" }, svg);
+  const hover = svg
+    .append("rect")
+    .attr("y", MARGIN.top)
+    .attr("width", band)
+    .attr("height", PLOT_HEIGHT)
+    .attr("fill", p.surface2)
+    .attr("visibility", "hidden");
 
-  for (const t of ticks) {
-    const y = baseline - t * unit;
-    el("line", { x1: MARGIN.left, x2: width - MARGIN.right, y1: y, y2: y, stroke: t ? p.gridline : p.muted, "stroke-width": 1, "shape-rendering": "crispEdges" }, svg);
-    const label = el("text", { x: MARGIN.left - 8, y: y + 4, "text-anchor": "end", class: "chart-tick" }, svg);
-    label.textContent = t;
-  }
+  svg
+    .append("g")
+    .attr("shape-rendering", "crispEdges")
+    .selectAll("line")
+    .data(ticks)
+    .join("line")
+    .attr("x1", MARGIN.left)
+    .attr("x2", width - MARGIN.right)
+    .attr("y1", (t) => y(t))
+    .attr("y2", (t) => y(t))
+    .attr("stroke", (t) => (t ? p.gridline : p.muted));
+  svg
+    .append("g")
+    .selectAll("text")
+    .data(ticks)
+    .join("text")
+    .attr("class", "chart-tick")
+    .attr("x", MARGIN.left - 8)
+    .attr("y", (t) => y(t) + 4)
+    .attr("text-anchor", "end")
+    .text((t) => t);
 
-  bins.forEach((bin, i) => {
-    if (bin.index % 12 !== 0) return;
-    const label = el("text", { x: x(bin.index), y: baseline + 18, "text-anchor": "start", class: "chart-tick" }, svg);
-    label.textContent = Math.floor(bin.index / 12);
-    if (i) el("line", { x1: x(bin.index), x2: x(bin.index), y1: baseline, y2: baseline + 5, stroke: p.muted, "shape-rendering": "crispEdges" }, svg);
-  });
+  // Year labels at each January, with a tick between years.
+  const januaries = bins.filter((b) => b.index % 12 === 0);
+  svg
+    .append("g")
+    .selectAll("text")
+    .data(januaries)
+    .join("text")
+    .attr("class", "chart-tick")
+    .attr("x", (b) => x(b.index))
+    .attr("y", baseline + 18)
+    .text((b) => Math.floor(b.index / 12));
+  svg
+    .append("g")
+    .attr("shape-rendering", "crispEdges")
+    .selectAll("line")
+    .data(januaries.filter((b) => b.index !== start))
+    .join("line")
+    .attr("x1", (b) => x(b.index))
+    .attr("x2", (b) => x(b.index))
+    .attr("y1", baseline)
+    .attr("y2", baseline + 5)
+    .attr("stroke", p.muted);
 
-  bins.forEach((bin, i) => {
-    const cx = MARGIN.left + i * band + (band - colWidth) / 2;
-    let y0 = baseline;
-    const parts = GROUPS.map((g) => ({ g, n: g.outcomes.reduce((s, o) => s + bin.counts[o], 0) })).filter((s) => s.n);
-    parts.forEach(({ g, n }, j) => {
-      const h = n * unit;
-      const gap = j > 0 ? 2 : 0; // surface gap between stacked segments
-      const isTop = j === parts.length - 1;
-      const attrs = { fill: p.outcome[g.outcomes[0]] };
-      if (isTop) el("path", { ...attrs, d: roundedTop(cx, y0 - h, colWidth, h - gap, 4) }, svg);
-      else el("rect", { ...attrs, x: cx, y: y0 - h, width: colWidth, height: h - gap }, svg);
-      y0 -= h;
+  // Stacked columns. Each segment above the first leaves a 2px surface gap
+  // under it; the top segment of a column has a rounded end.
+  const series = d3
+    .stack()
+    .keys(GROUPS.map((g) => g.id))
+    .value((bin, key) => GROUPS.find((g) => g.id === key).outcomes.reduce((s, o) => s + bin.counts[o], 0))(bins);
+  const segments = series.flatMap((s) =>
+    s
+      .map((d, i) => ({ key: s.key, i, y0: d[0], y1: d[1] }))
+      .filter((d) => d.y1 > d.y0),
+  );
+  const tops = new Map();
+  for (const s of segments) tops.set(s.i, s);
+  svg
+    .append("g")
+    .selectAll("path")
+    .data(segments)
+    .join("path")
+    .attr("fill", (d) => p.outcome[GROUPS.find((g) => g.id === d.key).outcomes[0]])
+    .attr("d", (d) => {
+      const cx = x(bins[d.i].index) + (band - colWidth) / 2;
+      const gap = d.y0 > 0 ? 2 : 0;
+      const h = y(d.y0) - y(d.y1) - gap;
+      return roundedTop(cx, y(d.y1), colWidth, Math.max(0, h), tops.get(d.i) === d ? 4 : 0);
     });
-  });
 
-  // Reference lines for policy dates inside the axis; numbered labels
-  // drop to a second row when they would collide.
-  const shown = MARKERS.map((m, i) => ({ ...m, n: i + 1, pos: datePosition(m.date) })).filter((m) => m.pos >= start && m.pos < end);
+  // Reference lines for policy dates inside the axis; numbered labels drop
+  // to a second row when they would collide.
+  const shown = MARKERS.map((m, i) => ({ ...m, n: i + 1, pos: datePosition(m.date) })).filter(
+    (m) => m.pos >= start && m.pos < end,
+  );
   let lastX = -Infinity;
   let row = 0;
   for (const m of shown) {
-    const mx = x(m.pos);
-    row = mx - lastX < 18 ? 1 - row : 0;
-    lastX = mx;
-    const labelY = 12 + row * 14;
-    el("line", { x1: mx, x2: mx, y1: labelY + 6, y2: baseline, stroke: p.secondary, "stroke-width": 1.5, "stroke-dasharray": "6 4" }, svg);
-    const label = el("text", { x: mx, y: labelY + 2, "text-anchor": "middle", class: "chart-marker" }, svg);
-    label.textContent = m.n;
-    const title = el("title", {}, label);
-    title.textContent = `${formatDate(m.date)}: ${m.text}`;
+    m.x = x(m.pos);
+    row = m.x - lastX < 18 ? 1 - row : 0;
+    lastX = m.x;
+    m.labelY = 12 + row * 14;
   }
+  const markers = svg.append("g").selectAll("g").data(shown).join("g");
+  markers
+    .append("line")
+    .attr("x1", (m) => m.x)
+    .attr("x2", (m) => m.x)
+    .attr("y1", (m) => m.labelY + 6)
+    .attr("y2", baseline)
+    .attr("stroke", p.secondary)
+    .attr("stroke-width", 1.5)
+    .attr("stroke-dasharray", "6 4");
+  markers
+    .append("text")
+    .attr("class", "chart-marker")
+    .attr("x", (m) => m.x)
+    .attr("y", (m) => m.labelY + 2)
+    .attr("text-anchor", "middle")
+    .text((m) => m.n)
+    .append("title")
+    .text((m) => `${formatDate(m.date)}: ${m.text}`);
 
-  const plot = root.querySelector(".chart-plot");
   const box = root.querySelector(".chart-tooltip") ?? Object.assign(document.createElement("div"), { className: "chart-tooltip" });
   box.hidden = true;
   active = -1;
-  plot.replaceChildren(svg, box);
+  plot.replaceChildren(svg.node(), box);
 
   const show = (i) => {
     active = Math.max(0, Math.min(bins.length - 1, i));
-    hover.setAttribute("x", MARGIN.left + active * band);
-    hover.setAttribute("visibility", "visible");
-    tooltip(active, MARGIN.left + (active + 0.5) * band, width);
+    hover.attr("x", x(bins[active].index)).attr("visibility", "visible");
+    tooltip(active, x(bins[active].index) + band / 2, width);
   };
   const hide = () => {
     active = -1;
-    hover.setAttribute("visibility", "hidden");
-    root.querySelector(".chart-tooltip").hidden = true;
+    hover.attr("visibility", "hidden");
+    box.hidden = true;
   };
-  svg.addEventListener("pointermove", (e) => {
-    const bx = e.clientX - svg.getBoundingClientRect().left - MARGIN.left;
-    if (bx < 0 || bx >= plotWidth) return hide();
-    show(Math.floor(bx / band));
+  svg.on("pointermove", (e) => {
+    const [px] = d3.pointer(e);
+    if (px < MARGIN.left || px >= width - MARGIN.right) return hide();
+    show(Math.floor((x.invert(px) - start) / step));
   });
-  svg.addEventListener("pointerleave", hide);
-  svg.addEventListener("blur", hide);
-  svg.addEventListener("keydown", (e) => {
-    const moves = { ArrowLeft: -1, ArrowRight: 1, Home: -Infinity, End: Infinity };
+  svg.on("pointerleave", hide);
+  svg.on("blur", hide);
+  svg.on("keydown", (e) => {
     if (e.key === "Escape") return hide();
-    if (!(e.key in moves)) return;
+    const moves = { ArrowLeft: -1, ArrowRight: 1 };
+    if (e.key === "Home") show(0);
+    else if (e.key === "End") show(bins.length - 1);
+    else if (e.key in moves) show(active < 0 ? bins.length - 1 : active + moves[e.key]);
+    else return;
     e.preventDefault();
-    const from = active < 0 ? bins.length - 1 : active;
-    show(moves[e.key] === -Infinity ? 0 : moves[e.key] === Infinity ? bins.length - 1 : from + (active < 0 ? 0 : moves[e.key]));
   });
 
   renderMarkerList(shown);
@@ -215,7 +279,7 @@ function tooltip(i, cx, width) {
     const row = document.createElement("div");
     row.className = "chart-tooltip-row";
     const key = document.createElement("span");
-    key.className = "line-key";
+    key.className = "swatch line";
     key.style.background = p.outcome[o];
     const value = document.createElement("strong");
     value.textContent = bin.counts[o];
@@ -231,7 +295,6 @@ function tooltip(i, cx, width) {
 }
 
 function renderMarkerList(shown) {
-  const list = root.querySelector(".chart-markers");
   const items = shown.map((m) => {
     const li = document.createElement("li");
     const n = document.createElement("span");
@@ -240,7 +303,9 @@ function renderMarkerList(shown) {
     const time = document.createElement("time");
     time.dateTime = m.date;
     time.textContent = formatDate(m.date);
-    li.append(n, time, ` ${m.text}`);
+    const text = document.createElement("span");
+    text.textContent = m.text;
+    li.append(n, time, text);
     return li;
   });
   const upcoming = MARKERS.filter((m) => datePosition(m.date) >= model.end);
@@ -250,14 +315,14 @@ function renderMarkerList(shown) {
     li.textContent = `Still to come: ${upcoming.map((m) => `${formatDate(m.date)}, ${m.text.charAt(0).toLowerCase()}${m.text.slice(1)}`).join("; ")}.`;
     items.push(li);
   }
-  list.replaceChildren(...items);
+  root.querySelector(".chart-markers").replaceChildren(...items);
 }
 
 function renderNotes() {
   const { step, earlier, earliest, undated } = model;
   const unitName = step === 3 ? "quarter" : "month";
   document.getElementById("chart-heading").textContent = `Applications by ${unitName} received`;
-  const notes = [`Each column counts the applications received in that ${unitName}, coloured by their outcome today; the page filters apply.`];
+  const notes = [`Each column counts the applications received in that ${unitName}, coloured by their outcome today.`];
   if (earlier) notes.push(`${earlier} received before 2019 (the earliest on ${formatDate(earliest)}) ${earlier === 1 ? "is" : "are"} not shown.`);
   if (undated) notes.push(`${undated} with no received date ${undated === 1 ? "is" : "are"} not shown.`);
   root.querySelector(".chart-note").textContent = notes.join(" ");
@@ -266,44 +331,24 @@ function renderNotes() {
 function renderTable() {
   const { bins, step, earlier } = model;
   const used = TABLE_OUTCOMES.filter((o) => bins.some((b) => b.counts[o]));
-  const table = root.querySelector(".chart-table");
-  const head = document.createElement("tr");
-  for (const name of [step === 3 ? "Quarter" : "Month", ...used.map((o) => OUTCOME_LABEL[o] ?? o), "Total"]) {
-    const th = document.createElement("th");
-    th.scope = "col";
-    th.textContent = name;
-    head.append(th);
-  }
-  const rows = bins.filter((b) => b.total).reverse().map((b) => {
-    const tr = document.createElement("tr");
-    const th = document.createElement("th");
-    th.scope = "row";
-    th.textContent = binLabel(b, step);
-    tr.append(th);
-    for (const v of [...used.map((o) => b.counts[o]), b.total]) {
-      const td = document.createElement("td");
-      td.textContent = v || "";
-      tr.append(td);
-    }
-    return tr;
-  });
-  const caption = document.createElement("caption");
-  caption.textContent = `${step === 3 ? "Quarters" : "Months"} with at least one application, newest first${earlier ? `; ${earlier} earlier not included` : ""}.`;
-  const thead = document.createElement("thead");
-  thead.append(head);
-  const tbody = document.createElement("tbody");
-  tbody.append(...rows);
-  table.replaceChildren(caption, thead, tbody);
+  fillTable(
+    root.querySelector(".chart-table"),
+    `${step === 3 ? "Quarters" : "Months"} with at least one application, newest first${earlier ? `; ${earlier} earlier not included` : ""}.`,
+    [step === 3 ? "Quarter" : "Month", ...used.map((o) => OUTCOME_LABEL[o] ?? o), "Total"],
+    bins
+      .filter((b) => b.total)
+      .reverse()
+      .map((b) => [binLabel(b, step), ...used.map((o) => b.counts[o] || ""), b.total]),
+  );
 }
 
 function renderLegend() {
   const p = palette();
-  const legend = root.querySelector(".chart-legend");
-  legend.replaceChildren(
+  root.querySelector(".chart-legend").replaceChildren(
     ...GROUPS.map((g) => {
       const li = document.createElement("li");
       const swatch = document.createElement("span");
-      swatch.className = "swatch";
+      swatch.className = "swatch bar";
       swatch.style.background = p.outcome[g.outcomes[0]];
       li.append(swatch, g.label);
       return li;

@@ -107,20 +107,33 @@ the notes in the file.
 
 ## Site
 
-`index.html` is a static page with no build step: MapLibre GL from unpkg,
-OpenFreeMap basemaps, and ES modules in `js/`. It reads the files in
-`data/` directly, so serve the repository root over HTTP (the browser
-will not fetch them from `file://`):
+`index.html` is a static page: MapLibre GL from unpkg, D3 from jsDelivr
+(through an import map), OpenFreeMap basemaps, and ES modules in `js/`.
+It reads the files in `data/` directly, so serve the repository root over
+HTTP (the browser will not fetch them from `file://`):
 
 ```sh
 python3 -m http.server 8000
 ```
 
-then open <http://localhost:8000/>. Below the map are the monthly
-chart (`js/chart.js`), and the refusal share and decision times
-(`js/stats.js`); each follows the page filters and has a table of its
-numbers. The charts are plain SVG with no library. `?embed` shows the
-map alone, for iframes.
+then open <http://localhost:8000/>. The filter bar applies to the map,
+the charts, and the table; the key figures in the header are for every
+application. Below the map are the monthly chart (`js/chart.js`), and the
+refusal share and decision times (`js/stats.js`); each has a table of its
+numbers. `?embed` shows the map alone, for iframes.
+
+The styles are Tailwind CSS. `css/input.css` holds the colour tokens and
+components; `css/site.css` is compiled from it and committed, so serving
+the site needs no build step. After a change to `css/input.css`,
+`index.html`, or the scripts in `js/`, rebuild it:
+
+```sh
+npm install
+npm run build    # or npm run watch
+npm run lint
+```
+
+CI fails if `css/site.css` is out of date.
 
 ## Sources and licences
 
