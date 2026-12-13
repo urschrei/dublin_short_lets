@@ -23,12 +23,30 @@ from redact import APPLICANT, redact_applicant, suspect
             "PROTECTED STRUCTURE / RETENTION : Example Real Estate Limited intends to apply for retention",
             f"PROTECTED STRUCTURE / RETENTION : {APPLICANT} intends to apply for retention",
         ),
-        ("Example D.A.C. intends to apply for permission", f"{APPLICANT} intends to apply for permission"),
+        (
+            "Example D.A.C. intends to apply for permission",
+            f"{APPLICANT} intends to apply for permission",
+        ),
         (
             "Permission is sought by Example Land Holdings Ltd for 1) Completion of renovation",
             f"Permission is sought by {APPLICANT} for 1) Completion of renovation",
         ),
-        ("I, A. N. Other, wish to apply for permission to retain", f"I, {APPLICANT}, wish to apply for permission to retain"),
+        (
+            "I, A. N. Other, wish to apply for permission to retain",
+            f"I, {APPLICANT}, wish to apply for permission to retain",
+        ),
+        (
+            "PROTECTED STRUCTURE, PERMISSION & RETENTION: I, Jane Example, intend to apply for permission",
+            f"PROTECTED STRUCTURE, PERMISSION & RETENTION: I, {APPLICANT}, intend to apply for permission",
+        ),
+        (
+            "CHANGE OF USE (PART): We, Example Properties Ltd, intend to apply for permission",
+            f"CHANGE OF USE (PART): We, {APPLICANT}, intend to apply for permission",
+        ),
+        (
+            "RETENTION: DUBLIN CITY COUNCIL. SITE NOTICE. WE, Example Propco S.A.R.L. INTEND TO APPLY FOR RETENTION",
+            f"RETENTION: DUBLIN CITY COUNCIL. SITE NOTICE. WE, {APPLICANT}, INTEND TO APPLY FOR RETENTION",
+        ),
     ],
 )
 def test_applicant_removed(text, expected):
@@ -54,3 +72,10 @@ def test_other_text_unchanged(text):
 def test_suspect_flags_unhandled_opening():
     assert suspect("RETENTION. We, Jane Example, are the owners and seek permission")
     assert not suspect("Change of use to short term letting")
+
+
+def test_redaction_is_idempotent():
+    once = redact_applicant(
+        "RETENTION: We, Jane Example, intend to apply for retention permission"
+    )
+    assert redact_applicant(once) == once
