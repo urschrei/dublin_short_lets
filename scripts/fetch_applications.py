@@ -10,7 +10,7 @@ writes:
 Dublin City Council applications received since NPAD last loaded DCC data
 (31 July 2026) are read from the council's weekly lists, archived in
 data/dcc_lists/ by fetch_dcc_lists.py. The lists have no coordinates: such
-an application is published only when data/locations.csv gives its point.
+an application is published once it has a point: see locate.py.
 ``source`` says where each record comes from.
 
 Appeal decisions are joined from A Coimisiún Pleanála's case layer on the
@@ -41,6 +41,7 @@ from datetime import UTC, datetime
 
 import arcgis
 import geometry
+import locate
 from classify import (
     appeal_case_id,
     includes_retention,
@@ -67,7 +68,7 @@ LOCATIONS_PATH = DATA / "locations.csv"
 GEOJSON_PATH = DATA / "applications.geojson"
 CSV_PATH = DATA / "applications.csv"
 
-SCAN_FIELDS = "OBJECTID,PlanningAuthority,ApplicationNumber,ApplicationType,DevelopmentDescription"
+SCAN_FIELDS = "OBJECTID,PlanningAuthority,ApplicationNumber,ApplicationType,DevelopmentDescription,DevelopmentPostcode"
 
 # NPAD field -> output property. Applicant fields are deliberately absent.
 FIELDS = {
@@ -172,18 +173,69 @@ def load_review() -> dict:
     return review
 
 
-def load_locations() -> dict:
-    """(authority code, application number) -> (longitude, latitude)."""
-    if not LOCATIONS_PATH.exists():
-        return {}
-    with LOCATIONS_PATH.open(newline="") as fh:
-        return {
-            (row["authority"].strip(), row["application_number"].strip()): (
-                float(row["longitude"]),
-                float(row["latitude"]),
+def locate_entries(
+    entries: dict,
+    rows: dict,
+    eircodes: dict,
+    url: str,
+    geocoder: locate.Geocoder | None = None,
+) -> list:
+    """Find points for list entries with no row in data/locations.csv.
+
+    Adds a row for each point found, from an NPAD application with the same
+    Eircode or from Nominatim, and returns the numbers still without a point.
+    """
+    missing = {key: entry for key, entry in entries.items() if key not in rows}
+    by_eircode = {}
+    for key, entry in missing.items():
+        code = locate.normalise_eircode(eircode(entry.get("Location")))
+        if code in eircodes:
+            by_eircode[key] = eircodes[code]
+    if by_eircode:
+        points = {
+            r["attributes"]["OBJECTID"]: r
+            for r in arcgis.features_by_id(
+                url,
+                sorted(set(by_eircode.values())),
+                {
+                    "outFields": "OBJECTID,ApplicationNumber",
+                    "outSR": "4326",
+                    "returnGeometry": "true",
+                },
             )
-            for row in csv.DictReader(fh)
         }
+        for key, oid in by_eircode.items():
+            record = points.get(oid)
+            if record and record.get("geometry"):
+                rows[key] = {
+                    "authority": key[0],
+                    "application_number": key[1],
+                    "longitude": round(record["geometry"]["x"], 6),
+                    "latitude": round(record["geometry"]["y"], 6),
+                    "precision": "address",
+                    "source": "npad",
+                    "note": f"NPAD point of {clean(record['attributes']['ApplicationNumber'])}, same Eircode",
+                }
+    geocoder = geocoder or locate.Geocoder()
+    unlocated = []
+    for key, entry in sorted(missing.items()):
+        if key in rows:
+            continue
+        found = geocoder.locate(entry.get("Location") or "")
+        if found is None:
+            unlocated.append(key[1])
+            continue
+        lon, lat, level, query = found
+        rows[key] = {
+            "authority": key[0],
+            "application_number": key[1],
+            "longitude": lon,
+            "latitude": lat,
+            "precision": level,
+            "source": "nominatim",
+            "note": f"OpenStreetMap Nominatim: {query}",
+        }
+    return unlocated
 
 
 def list_applications() -> dict:
@@ -230,15 +282,17 @@ def urban_area_at(areas, lon, lat):
 
 def scan(
     url: str, ids: list[int], review: dict
-) -> tuple[dict, collections.Counter, set]:
-    """Return {OBJECTID: tier} for matching applications, scan counts, and
-    the (authority, application number) of every Dublin application."""
+) -> tuple[dict, collections.Counter, set, dict]:
+    """Return {OBJECTID: tier} for matching applications, scan counts, the
+    (authority, application number) of every Dublin application, and
+    {Eircode: OBJECTID}."""
     rows = arcgis.features_by_id(
         url, ids, {"outFields": SCAN_FIELDS, "returnGeometry": "false"}
     )
     counts = collections.Counter()
     matched = {}
     seen = set()
+    eircodes = {}
     for row in rows:
         attrs = row["attributes"]
         authority = AUTHORITIES.get(clean(attrs["PlanningAuthority"]))
@@ -247,13 +301,16 @@ def scan(
         counts[authority] += 1
         key = (authority, clean(attrs["ApplicationNumber"]))
         seen.add(key)
+        code = locate.normalise_eircode(attrs.get("DevelopmentPostcode"))
+        if code:
+            eircodes[code] = attrs["OBJECTID"]
         decision = review.get(key, (None,))[0]
         tier = stl_tier(attrs["DevelopmentDescription"])
         if decision == "include":
             matched[attrs["OBJECTID"]] = tier or "curated"
         elif tier and decision != "exclude":
             matched[attrs["OBJECTID"]] = tier
-    return matched, counts, seen
+    return matched, counts, seen, eircodes
 
 
 def fetch_acp_cases(refs) -> dict:
@@ -399,7 +456,7 @@ def main() -> None:
         },
     )
     review = load_review()
-    matched, counts, seen = scan(url, ids, review)
+    matched, counts, seen, eircodes = scan(url, ids, review)
     npad = arcgis.features_by_id(
         url,
         sorted(matched),
@@ -411,22 +468,27 @@ def main() -> None:
         build_feature(r, matched[r["attributes"]["OBJECTID"]], areas, review, acp_cases)
         for r in npad
     ]
-    locations = load_locations()
-    unlocated = []
-    for number, entry in sorted(list_applications().items()):
+    candidates = {}
+    for number, entry in list_applications().items():
         key = ("DCC", number)
         tier = list_tier(entry)
         decision = review.get(key, (None,))[0]
         if key in seen or decision == "exclude" or not (tier or decision == "include"):
             continue
-        if key not in locations:
-            unlocated.append(number)
-            continue
-        features.append(
-            build_list_feature(
-                number, entry, tier or "curated", locations[key], areas, review
+        candidates[key] = (entry, tier or "curated")
+    rows = locate.read(LOCATIONS_PATH)
+    known = len(rows)
+    unlocated = locate_entries(
+        {k: e for k, (e, _) in candidates.items()}, rows, eircodes, url
+    )
+    if len(rows) != known:
+        locate.write(LOCATIONS_PATH, rows)
+    for key, (entry, tier) in sorted(candidates.items()):
+        if key in rows:
+            point = (float(rows[key]["longitude"]), float(rows[key]["latitude"]))
+            features.append(
+                build_list_feature(key[1], entry, tier, point, areas, review)
             )
-        )
     features.sort(key=sort_key)
 
     keys = [
@@ -485,7 +547,7 @@ def main() -> None:
         )
     if unlocated:
         print(
-            f"warning: DCC list applications held back until data/locations.csv gives a point: {unlocated}"
+            f"warning: DCC list applications held back with no point; add them to data/locations.csv: {unlocated}"
         )
 
 

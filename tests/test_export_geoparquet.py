@@ -5,7 +5,7 @@ import pytest
 pa = pytest.importorskip("pyarrow")
 shapely = pytest.importorskip("shapely")
 
-from export_geoparquet import to_table  # noqa: E402
+from export_geoparquet import to_table
 
 COLLECTION = {
     "type": "FeatureCollection",

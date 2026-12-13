@@ -27,7 +27,7 @@ import csv
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from config import DATA, ROOT
 
@@ -144,7 +144,7 @@ def stamp(sha: str) -> None:
 
 
 def main() -> None:
-    date = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    date = datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ")
     current = json.loads((ROOT / APPLICATIONS).read_text())
     lines = []
 

@@ -52,6 +52,7 @@ received since then, the pipeline also reads the council's weekly lists:
 2. `fetch_applications.py` reads every archived list, takes the entries
    from the lists of applications received, and adds any later decision.
 3. Entries whose application number NPAD already holds are skipped.
+4. Each remaining match gets a point (see [Location](#location)).
 
 ## Classification
 
@@ -140,11 +141,36 @@ conversions from short-stay units back to long-term homes.
 
 ## Location
 
-NPAD gives each application a point. The DCC lists do not: a matching
-list entry is published only when `data/locations.csv` has a row for it,
-with a longitude, latitude, precision (`address` or `street`), and a note
-on the source of the point. Until then the fetch warns that it holds the
-entry back.
+NPAD gives each application a point. The DCC lists give only an address.
+For a matching list entry, `scripts/locate.py` looks for a point in this
+order:
+
+1. A row in `data/locations.csv`. Rows set or corrected by hand have the
+   source `manual` and are never replaced.
+2. An NPAD application with the same Eircode. NPAD's point for it is used,
+   with the source `npad`. Of the 118,223 Dublin records in NPAD, about
+   2,000 have an Eircode, so this step finds few matches.
+3. OpenStreetMap's Nominatim geocoder, with the source `nominatim`. The
+   first search is the whole address, without the Eircode, unit parts
+   ("Apartment 20", "Block A"), and number ranges; then each part of the
+   address alone with the district, with and without its house number.
+   The search is limited to the Dublin envelope.
+
+Each point has a precision:
+
+| Precision | Meaning |
+|---|---|
+| `address` | A building or place found by its house number or name |
+| `street` | A street, or a place found by searching for a street name |
+
+A result coarser than a street (a suburb or district) is not used. A point
+found in step 2 or 3 is written to `data/locations.csv`, where a person
+can correct it; it is not looked up again. A run sends at most 40 requests
+to Nominatim, one a second. An entry with no point is held back, and the
+fetch warns about it.
+
+A building name can match another building of the same name in the same
+district. Check new `nominatim` rows against the address in the list.
 
 ## Redaction
 

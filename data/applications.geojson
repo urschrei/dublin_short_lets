@@ -4021,8 +4021,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.23616,
-     53.338962
+     -6.235109,
+     53.339361
     ],
     "type": "Point"
    },
@@ -4049,9 +4049,9 @@
     "description": "RETENTION: The development for which retention permission is sought consists of the change of use of an existing two-bedroom apartment from residential use to short-term letting accommodation. The application relates solely to retention of the existing short-term letting use, with no physical development works proposed.",
     "eircode": "D04 XW63",
     "grant_date": null,
-    "latitude": 53.338962,
+    "latitude": 53.339361,
     "link": null,
-    "longitude": -6.23616,
+    "longitude": -6.235109,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-01",

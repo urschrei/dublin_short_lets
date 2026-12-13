@@ -48,7 +48,9 @@ open questions.
   applicant fields removed
 - `data/locations.csv`: points for applications that come from the DCC
   lists, which give no coordinates, with their precision (`address` or
-  `street`) and source
+  `street`) and source: `manual` (set by hand), `npad` (an NPAD
+  application with the same Eircode), or `nominatim` (OpenStreetMap's
+  geocoder). The fetch adds a row for each new point it finds
 
 Each application carries:
 
@@ -118,8 +120,11 @@ To review a new match, or correct a classification, add a row to
 `data/review.csv`. The review so far excludes hostels, guesthouses,
 student and emergency accommodation, uses ancillary to an institution,
 and conversions from short-stay back to long-term residential use; see
-the notes in the file. A DCC list application that matches is held back,
-with a warning, until `data/locations.csv` gives its point.
+the notes in the file. The fetch finds a point for each DCC list
+application that matches and records it in `data/locations.csv`. Check new
+rows with the source `nominatim`, and correct a wrong point by editing its
+row and setting the source to `manual`. An application with no point is
+held back, with a warning.
 
 ## Site
 
@@ -159,4 +164,6 @@ CI fails if `css/site.css` is out of date.
   Central Statistics Office and Tailte Eireann, CC BY 4.0
 - Cases 2016 onwards, A Coimisiún Pleanála, CC BY 4.0
 - Weekly planning lists, Dublin City Council (no licence stated)
+- OpenStreetMap, via the Nominatim geocoder, ODbL (points in
+  `data/locations.csv` with the source `nominatim`)
 - Short-Term Letting and Tourism Act 2026 (No. 40 of 2026)
