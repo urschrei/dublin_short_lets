@@ -1,0 +1,135 @@
+authority,application_number,decision,note
+DCC,2165/19,include,
+DCC,2170/20,include,
+DCC,2283/20,include,
+DCC,2312/19,include,
+DCC,2464/20,include,
+DCC,2580/19,include,
+DCC,2888/19,include,
+DCC,2914/21,include,
+DCC,2918/21,include,
+DCC,2964/19,include,
+DCC,3003/25,include,
+DCC,3012/25,include,
+DCC,3032/25,include,
+DCC,3064/19,include,
+DCC,3091/23,include,
+DCC,3123/23,include,
+DCC,3135/23,include,
+DCC,3137/19,include,
+DCC,3215/21,include,
+DCC,3251/20,include,
+DCC,3345/19,include,
+DCC,3347/23,include,
+DCC,3381/19,include,
+DCC,3481/19,include,
+DCC,3482/19,include,
+DCC,3482/20,include,
+DCC,3483/19,include,
+DCC,3489/25,include,
+DCC,3494/23,include,
+DCC,3560/23,include,
+DCC,3566/19,include,
+DCC,3638/23,include,
+DCC,3718/23,include,
+DCC,3838/23,include,
+DCC,3842/19,include,
+DCC,3853/23,include,
+DCC,3948/20,include,
+DCC,3983/19,include,
+DCC,4068/19,include,
+DCC,4172/19,include,
+DCC,4210/23,include,
+DCC,4287/23,include,
+DCC,4301/24,include,
+DCC,4344/19,include,
+DCC,4395/22,include,
+DCC,4415/24,include,
+DCC,4454/24,include,
+DCC,4474/22,include,
+DCC,4521/19,include,
+DCC,4612/19,include,
+DCC,4688/19,include,
+DCC,4772/19,include,
+DCC,4993/22,include,
+DCC,5317/22,include,
+DCC,5510/22,include,
+DCC,5527/22,include,
+DCC,DSDZ2074/19,exclude,Airbnb Warehouse is the name of the building (the company's office); no letting use
+DCC,DSDZ3377/19,include,
+DCC,WEB1271/25,include,
+DCC,WEB1408/26,exclude,"Hostel: a separate tourist-accommodation category, not short-term letting of a dwelling"
+DCC,WEB1414/26,exclude,"Hostel: a separate tourist-accommodation category, not short-term letting of a dwelling"
+DCC,WEB1460/26,include,
+DCC,WEB1523/26,include,
+DCC,WEB1558/21,include,
+DCC,WEB1578/24,include,
+DCC,WEB1588/20,include,
+DCC,WEB1616/24,include,
+DCC,WEB1648/26,include,Short-term or long-term letting sought
+DCC,WEB1649/25,exclude,Short-term guest accommodation ancillary to a prayer hall
+DCC,WEB1763/25,exclude,"Guesthouse: a separate tourist-accommodation category, not short-term letting of a dwelling"
+DCC,WEB1768/24,include,
+DCC,WEB1802/24,include,
+DCC,WEB1860/25,exclude,"Guesthouse: a separate tourist-accommodation category, not short-term letting of a dwelling"
+DCC,WEB2028/26,include,Short-term or long-term letting sought
+DCC,WEB2049/25,include,
+DCC,WEB2125/24,include,Short-term or long-term letting sought
+DCC,WEB2161/24,include,
+DCC,WEB2296/24,include,Mainly accommodation for St James's Hospital patients and carers; also short-term letting to visitors
+DCC,WEB2333/24,include,Mainly accommodation for St James's Hospital patients and carers; also short-term letting to visitors
+DCC,WEB2412/25,include,
+DCC,WEB2664/24,include,
+DCC,WEB2787/25,include,
+DCC,WEB5774/25,include,
+DCC,WEB5940/25,include,
+DCC,WEB5964/25,exclude,"Retirement complex; ""holiday homes"" appears only in the condition text prohibiting them"
+DCC,WEB6011/25,exclude,"Resubmission of WEB5964/25; ""holiday homes"" appears only in the condition text prohibiting them"
+DCC,WEB6039/25,include,
+DLR,D04A/1111,include,
+Fingal,F07A/0356/E1,include,
+Fingal,F07A/0356/E2,include,
+Fingal,F07A/1529/E1,include,
+Fingal,F15A/0431,include,Holiday home; the description does not say it is let (static caravan)
+Fingal,F16A/0115,exclude,Change of use from short-stay to long-term residential (the reverse direction); excluded pending a tier of its own
+Fingal,F17A/0196,exclude,Visitor bedrooms ancillary to a retreat development
+Fingal,F19A/0260,include,
+Fingal,F20A/0069,include,
+Fingal,F23A/0082,include,
+Fingal,F23A/0280,include,
+Fingal,F23A/0456,include,
+Fingal,F24A/0390,include,
+Fingal,F24A/0780E,include,Approved guesthouse changed to short-term holiday letting
+Fingal,F24A/0798E,include,Approved guesthouse changed to short-term holiday letting
+Fingal,F24A/1048E,include,Retention relates to other works; the short-let units are sought as new permission
+Fingal,F24A/1131,include,
+Fingal,F25A/0053E,include,Holiday home; the description does not say it is let
+Fingal,F25A/0513E,include,
+Fingal,F25A/0605E,include,Holiday home; the description does not say it is let
+Fingal,F25A/0634E,include,Holiday home; the description does not say it is let
+Fingal,F25A/0771E,include,
+Fingal,F25A/0940E,include,"Part of the family home, ancillary to residential use"
+Fingal,F26A/0192E,include,
+Fingal,F26A/0561E,include,
+Fingal,F26A/1010E,include,
+Fingal,F26A/1047E,include,
+Fingal,FW26A/0422,include,Retention relates to other works; the short-let unit is sought as new permission
+SDCC,ED26/0110,exclude,Section 5 declaration for a family studio; short-term letting is mentioned only as a use it will not have
+SDCC,SD03A/0268,exclude,"Short-term accommodation facility for families, not tourist letting"
+SDCC,SD08A/0411,include,
+SDCC,SD10A/0032,include,
+SDCC,SD13A/0190,include,
+SDCC,SD14A/0209,exclude,Change of use from short-stay to long-term residential (the reverse direction); excluded pending a tier of its own
+SDCC,SD16A/0441,exclude,Change of use from short-stay to long-term residential (the reverse direction); excluded pending a tier of its own
+SDCC,SD16B/0082,include,
+SDCC,SD18A/0321,include,
+SDCC,SD18A/0368,exclude,Change of use from short-stay to long-term residential (the reverse direction); excluded pending a tier of its own
+SDCC,SD19A/0393,exclude,School; former short-stay blocks mentioned only as being demolished
+SDCC,SD19A/0393/EP,exclude,School; former short-stay blocks mentioned only as being demolished
+SDCC,SD19A/0398,include,
+SDCC,SD19B/0266,include,
+SDCC,SD20A/0313,include,
+SDCC,SD22A/0082,exclude,Change of use from short-stay to long-term residential (the reverse direction); excluded pending a tier of its own
+SDCC,SD23A/0019,include,
+SDCC,SD23A/0182,include,
+SDCC,SD24A/0203W,exclude,"Guesthouse: a separate tourist-accommodation category, not short-term letting of a dwelling"

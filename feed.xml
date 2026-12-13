@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+ <id>https://urschrei.github.io/dublin_short_lets/</id>
+ <title>Dublin short-let planning applications</title>
+ <subtitle>New short-term letting planning applications in the four Dublin councils, and changes to their decisions</subtitle>
+ <link rel="alternate" href="https://urschrei.github.io/dublin_short_lets/" />
+ <link rel="self" href="https://urschrei.github.io/dublin_short_lets/feed.xml" />
+ <author>
+  <name>Dublin short-let planning applications</name>
+ </author>
+ <updated>2026-12-13T21:45:00Z</updated>
+ <entry>
+  <id>tag:urschrei.github.io,2026:dublin_short_lets:DCC/WEB2028/26/changed/2026-12-13T21:45Z</id>
+  <title>WEB2028/26 (Dublin City): appeal decided, refused</title>
+  <updated>2026-12-13T21:45:00Z</updated>
+  <link rel="alternate" href="https://www.pleanala.ie/en-ie/case/501717" />
+  <summary>1, Inns Court, Winetavern Street, Dublin 8, D08 W3P3
+Dublin city and suburbs, inside the restricted areas
+Outcome: refused; seeks retention
+Received 2026-04-29
+We, [applicant], intend to apply for PLANNING PERMISSION for development at this site: 1 Inns Court, Winetavern Street, D08W3P3. CHANGE OF USE: The development will consist of: Permission to allow short-term and long-term letting of an existing residential unit at 1 Inns Court, Winetavern Street, D08W3P3. The application relates to an existing ground floor residential unit within the Inns Court building with independent access directly from Winetavern Street and does not rely on internal communal areas of the building. The residential use of the unit was previously regularised under Retention Permission granted by Dublin City Council in 2016 (Ref. 2815/16) for the change of use from office to residential. The proposed development relates solely to the operational use of the existing residential unit. No physical works, structural changes, or alterations to the building’s height, footprint or façade are proposed. The internal layout and floor area remain unchanged.</summary>
+ </entry>
+ <entry>
+  <id>tag:urschrei.github.io,2026:dublin_short_lets:DCC/WEB2664/24/changed/2026-12-13T21:45Z</id>
+  <title>WEB2664/24 (Dublin City): split decision to refused on appeal</title>
+  <updated>2026-12-13T21:45:00Z</updated>
+  <link rel="alternate" href="https://www.pleanala.ie/en-ie/case/323161" />
+  <summary>72 Middle Abbey Street (site with Frontage to North Lotts to rear) Dublin 1
+Dublin city and suburbs, inside the restricted areas
+Outcome: refused
+Received 2024-12-06
+(i) omission of existing recessed mezzanine floor areas atop third floor level and reinstatement of full fourth floor level; (ii) works to external elevations including paint removal and repairing of pointing on Middle Abbey Street elevation; and replacement of sand cement plaster with insulating lime plaster and increasing height of ground level window openings to North Lotts elevation; (iii) removal of existing internal staircases, relocation of entrance door to North Lotts, provision of new internal staircases and reconfiguration of internal floor plans through provision of new wall partitions; (iv) change of use of building from retail (at basement/ground floor level) and retail storage (at all above ground floor levels) to a mixed-use building comprising a commercial retail unit at basement floor level, a café at ground floor level and a tourist accommodation development (comprising 9 no. short-stay apartments) from ground to fourth floor level; and, (v) all ancillary works necessary to facilitate the development.</summary>
+ </entry>
+</feed>

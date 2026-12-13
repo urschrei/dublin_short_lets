@@ -1,0 +1,44 @@
+[
+ {
+  "added": [],
+  "changed": [
+   {
+    "address": "1, Inns Court, Winetavern Street, Dublin 8, D08 W3P3",
+    "application_number": "WEB2028/26",
+    "authority": "DCC",
+    "changes": {
+     "appeal_outcome": [
+      null,
+      "refused"
+     ]
+    },
+    "outcome": "refused",
+    "received_date": "2026-04-29",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "72 Middle Abbey Street (site with Frontage to North Lotts to rear) Dublin 1",
+    "application_number": "WEB2664/24",
+    "authority": "DCC",
+    "changes": {
+     "appeal_outcome": [
+      "split",
+      "refused"
+     ],
+     "outcome": [
+      "split",
+      "refused"
+     ]
+    },
+    "outcome": "refused",
+    "received_date": "2024-12-06",
+    "restricted": true,
+    "retention": false
+   }
+  ],
+  "commit": "3a45b2a684844464a35bb1bbc15fb7af52804145",
+  "date": "2026-12-13T21:45Z",
+  "removed": []
+ }
+]

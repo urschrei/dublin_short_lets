@@ -1,0 +1,14 @@
+[project]
+name = "dublin-short-lets"
+version = "0.1.0"
+description = "Data pipeline for short-term-letting planning applications in Dublin"
+requires-python = ">=3.11"
+# The fetch scripts use only the standard library so they run in CI
+# without installation.
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
