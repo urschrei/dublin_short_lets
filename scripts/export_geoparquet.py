@@ -14,8 +14,14 @@ transform treats WGS84 and IRENET95 (ETRS89) as coincident, as the sources'
 own servers do; it is a closed-form projection needing no grid files, so
 output is reproducible offline.
 
-Features keep their GeoJSON order and columns are sorted, so the output is
-deterministic for a given input and pinned pyarrow and pyproj versions.
+Features keep their GeoJSON order and columns are sorted. The projected
+coordinates are rounded to the centimetre: PROJ gives results that differ by
+approximately 1e-9 m between platforms (macOS arm64 and Linux x86_64, for
+example), and the rounding removes these differences unless a value is
+within that distance of a rounding boundary. Thus the output is the same
+bytes for a given input and pinned pyarrow and pyproj versions. The sources
+give six decimal places of a degree (approximately 0.1 m), so the rounding
+does not remove precision from the data.
 
 Requires pyarrow, pyproj, and shapely (declared in pyproject.toml):
 
@@ -36,6 +42,8 @@ DATA = ROOT / "data"
 
 ITM = CRS.from_epsg(2157)
 TO_ITM = Transformer.from_crs(4326, ITM, always_xy=True)
+# Decimal places of a metre kept in the projected coordinates.
+DECIMALS = 2
 
 LAYERS = ["applications", "sites", "urban_areas"]
 
@@ -53,7 +61,9 @@ def to_table(collection: dict) -> pa.Table:
 
     geometries = shapely.transform(
         shapely.from_geojson([json.dumps(feature["geometry"]) for feature in features]),
-        lambda coords: np.column_stack(TO_ITM.transform(coords[:, 0], coords[:, 1])),
+        lambda coords: np.round(
+            np.column_stack(TO_ITM.transform(coords[:, 0], coords[:, 1])), DECIMALS
+        ),
     )
     columns["geometry"] = pa.array(shapely.to_wkb(geometries), type=pa.binary())
 

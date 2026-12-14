@@ -1,5 +1,6 @@
 import json
 
+import numpy as np
 import pytest
 
 pa = pytest.importorskip("pyarrow")
@@ -13,12 +14,20 @@ COLLECTION = {
         {
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [-8.0, 53.5]},
-            "properties": {"application_number": "WEB1/26", "restricted": True, "link": None},
+            "properties": {
+                "application_number": "WEB1/26",
+                "restricted": True,
+                "link": None,
+            },
         },
         {
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [-6.1, 53.4]},
-            "properties": {"application_number": "F26A/1", "restricted": False, "link": None},
+            "properties": {
+                "application_number": "F26A/1",
+                "restricted": False,
+                "link": None,
+            },
         },
     ],
 }
@@ -35,6 +44,16 @@ def test_geo_metadata_and_itm():
     # N 750,000 by definition.
     assert point.x == pytest.approx(600000, abs=0.01)
     assert point.y == pytest.approx(750000, abs=0.01)
+
+
+def test_coordinates_are_rounded_to_centimetres():
+    table = to_table(COLLECTION)
+    coords = shapely.get_coordinates(
+        shapely.from_wkb(table.column("geometry").to_pylist())
+    )
+    assert (coords == np.round(coords, 2)).all()
+    # Unrounded, PROJ gives E 726349.26177..., N 740554.65814...
+    assert tuple(coords[1]) == (726349.26, 740554.66)
 
 
 def test_all_null_column_is_string():
