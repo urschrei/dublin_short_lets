@@ -39,13 +39,13 @@
         <div>
           <h1 class="text-4xl sm:text-5xl">Dublin short-let planning applications</h1>
           <p class="mt-5 max-w-[60ch] text-lg text-ink-2 lg:text-xl">
-            Under the Short-Term Letting and Tourism Act 2026, short-letting a home you
-            don't live in needs planning permission inside the 25 built up areas of
-            20,000 people or more, where national policy is to refuse it. In Dublin
+            Under the Short-Term Letting and Tourism Act 2026, short lets
+            require planning permission inside the 25 built-up areas of
+            20,000 people or more. In Dublin
             these are Dublin city and suburbs, Swords, Balbriggan, and Bray. Outside
             them, existing short lets have until 22 October 2028 to apply. This page
-            maps every planning application in the four Dublin councils that is
-            about short-term letting, and tracks their decisions.
+            maps planning applications in the four Dublin councils that are related
+            to short-term letting, tracking their decisions.
           </p>
           <p class="mt-5 text-sm text-ink-3" id="meta-line">Loading data&hellip;</p>
           <p class="mt-1 text-sm text-ink-2">
@@ -155,7 +155,7 @@
       </section>
       <section class="section" id="data" aria-labelledby="data-heading">
         <h2 id="data-heading">Download the data</h2>
-        <p class="note">GeoJSON and CSV are in WGS84. GeoParquet is in Irish Transverse Mercator (EPSG:2157), so areas and distances come out in metres.</p>
+        <p class="note">GeoJSON and CSV are in WGS84. GeoParquet is in Irish Transverse Mercator (EPSG:2157); areas and distances are in metres.</p>
         <dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
           <dt class="font-semibold">Applications</dt>
           <dd class="flex flex-wrap gap-x-4">
@@ -186,15 +186,15 @@
 
     <footer class="section mb-10 grid gap-4 text-sm text-ink-2">
       <p class="max-w-[80ch]">
-        Applications are found by reading each description in the National
-        Planning Application Database, so the counts are a floor: an
-        application that does not use the words is missed, and the database's
+        Applications are found by reading descriptions in the National
+        Planning Application Database. This is not guaranteed to capture all relevant applications,
+        so the counts should be treated as a floor: some applications will be missed, and the database's
         coverage of Dublin City Council is incomplete. Every match has been
         read by a person; see the review log for what was excluded and why.
         "Retention" means the application seeks retention of something, which
         may be other works in the same application. Applicant names are not
         republished, and are removed from descriptions that quote the
-        planning notice. Not legal advice.
+        planning notice.
       </p>
       <p class="max-w-[80ch]">
         Sources: Irish Planning Applications (National Planning Application
