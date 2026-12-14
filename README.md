@@ -138,7 +138,7 @@ It reads the files in `data/` directly, so serve the repository root over
 HTTP (the browser will not fetch them from `file://`):
 
 ```sh
-python3 -m http.server 8000
+uv run python -m http.server 8000
 ```
 
 then open <http://localhost:8000/>. The filter bar applies to the map,
