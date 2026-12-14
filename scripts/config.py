@@ -45,6 +45,10 @@ DCC_WEEKLY_LISTS = (
     "weeks-planning-applications-and-decisions"
 )
 DCC_LISTS = DATA / "dcc_lists"
+# DCC's Agile Applications portal. NPAD gives no LinkAppDetails for DCC.
+# The portal redirects a reference to the application's page; it refuses
+# requests that do not come from a browser, so links cannot be checked here.
+DCC_PORTAL = "https://planning.agileapplications.ie/dublincity/application-details/"
 
 # ACP's names for the four authorities, which differ from NPAD's.
 ACP_AUTHORITIES = {

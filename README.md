@@ -56,7 +56,7 @@ Each application carries:
 
 - `source`: `npad`, or `dcc_weekly_list` for a Dublin City Council
   application received after NPAD's last DCC load (31 July 2026). These
-  have no NPAD-only fields (link, site, NPAD appeal fields), and their
+  have no NPAD-only fields (site, NPAD appeal fields), and their
   point comes from `data/locations.csv`
 - `stl_tier`: `explicit` (the description names short-term letting, a
   short let, Airbnb, or 21 nights, or DCC lists the application as
@@ -74,6 +74,10 @@ Each application carries:
   `outcome` is the decision that stands: the appeal's where it granted,
   refused, or split, and pending while an appeal is open
 - `appeal_pending`: an appeal is lodged and undecided
+- `link`: the council's page for the application. NPAD gives it for
+  Fingal and South Dublin; for Dublin City Council it is built from the
+  reference on the council's portal (`?ref=`), which redirects to the
+  application. The portal asks each visitor to accept its terms
 - `acp_case`, `acp_decision`, `acp_decision_date`, `acp_lodged_date`,
   `acp_link`: A Coimisiún Pleanála's own record of the appeal, joined on
   the case number in NPAD's `appeal_ref` (cases from 2016 on). Where the

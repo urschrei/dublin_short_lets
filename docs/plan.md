@@ -151,11 +151,13 @@ rather than SQL LIKE.
 - [x] GeoParquet 1.1 copies in ITM of applications, sites, and urban
   areas (`export_geoparquet.py`, adapted from the derelict repo);
   deterministic for pinned versions.
+- [x] Council links for DCC applications, from NPAD and the weekly
+  lists: `application-details/?ref=<reference>` on the DCC portal
+  redirects to the application (checked by hand on 14 Dec 2026 for
+  2165/19 and WEB3878/26; an unknown reference gives a blank page).
 
 ## Open questions
 
-- Dublin City Council records have no `LinkAppDetails` in NPAD; the
-  portal URL pattern needs verifying before links are constructed.
 - NPAD coverage of Dublin City Council looks incomplete: the first scan
   (13 Dec 2026) found 24,878 DCC records against 39,162 for DLR, and DCC
   records only from 2019. Quantify against the council's weekly lists.

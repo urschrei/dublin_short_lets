@@ -38,6 +38,7 @@ import csv
 import json
 import sys
 from datetime import UTC, datetime
+from urllib.parse import quote
 
 import arcgis
 import geometry
@@ -56,6 +57,7 @@ from config import (
     AUTHORITIES,
     DATA,
     DCC_LISTS,
+    DCC_PORTAL,
     DUBLIN_BBOX,
     NPAD_POINTS,
 )
@@ -333,6 +335,11 @@ def fetch_acp_cases(refs) -> dict:
     return cases
 
 
+def dcc_link(number: str) -> str:
+    """The DCC portal page for an application reference."""
+    return f"{DCC_PORTAL}?ref={quote(number, safe='/')}"
+
+
 def build_feature(
     record: dict, tier: str, areas, review: dict, acp_cases: dict
 ) -> dict:
@@ -340,6 +347,8 @@ def build_feature(
     props = {out: clean(attrs.get(src)) for src, out in FIELDS.items()}
     props.update({out: iso_date(attrs.get(src)) for src, out in DATE_FIELDS.items()})
     props["authority"] = AUTHORITIES[props["planning_authority"]]
+    if props["authority"] == "DCC" and not props["link"]:
+        props["link"] = dcc_link(props["application_number"])
     props["description"] = redact_applicant(props["description"])
     council = normalise_decision(props["decision"])
     if council == "pending" and props["withdrawn_date"]:
@@ -387,6 +396,7 @@ def build_list_feature(
             "planning_authority": "Dublin City Council",
             "authority": "DCC",
             "application_number": number,
+            "link": dcc_link(number),
             "application_type": clean(entry.get("Application Type")),
             "description": redact_applicant(clean(entry.get("Proposal"))),
             "address": clean(entry.get("Location")),
