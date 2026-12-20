@@ -1,6 +1,7 @@
 authority,application_number,longitude,latitude,precision,source,note
 DCC,5261/26,-6.28223,53.34772,street,manual,"Blackhall Green, off Blackhall Place; OpenStreetMap point for Blackhall Place"
 DCC,5264/26,-6.281821,53.349388,street,nominatim,"OpenStreetMap Nominatim: Blackhall Place, Dublin 7"
+DCC,5265/26,-6.224729,53.389487,address,nominatim,"OpenStreetMap Nominatim: Beaumont, Dublin 5"
 DCC,WEB3662/26,-6.259929,53.35037,address,manual,OpenStreetMap address point for 10 Cathedral Street
 DCC,WEB3878/26,-6.276885,53.343955,street,manual,OpenStreetMap point for St Augustine Street
 DCC,WEB3886/26,-6.273865,53.343049,address,manual,OpenStreetMap point for Christchurch Hall

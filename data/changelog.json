@@ -2,6 +2,22 @@
  {
   "added": [
    {
+    "address": "Apartment 9, The Timbermills, Beaumont, Dublin 5, D05 YK80",
+    "application_number": "5265/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-07",
+    "restricted": true,
+    "retention": true
+   }
+  ],
+  "changed": [],
+  "date": "2026-12-20T13:28Z",
+  "removed": []
+ },
+ {
+  "added": [
+   {
     "address": "Apartment 20, Block A, (17-28) Blackhall Green, Blackhall Place, Stoneybatter, Dublin 7, D07 PP63",
     "application_number": "5264/26",
     "authority": "DCC",

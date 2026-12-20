@@ -4266,6 +4266,55 @@
   {
    "geometry": {
     "coordinates": [
+     -6.224729,
+     53.389487
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "acp_case": null,
+    "acp_decision": null,
+    "acp_decision_date": null,
+    "acp_link": null,
+    "acp_lodged_date": null,
+    "address": "Apartment 9, The Timbermills, Beaumont, Dublin 5, D05 YK80",
+    "appeal_decision": null,
+    "appeal_decision_date": null,
+    "appeal_outcome": null,
+    "appeal_pending": false,
+    "appeal_ref": null,
+    "appeal_status": null,
+    "application_number": "5265/26",
+    "application_status": null,
+    "application_type": "Retention (STL)",
+    "authority": "DCC",
+    "council_outcome": "pending",
+    "decision": null,
+    "decision_date": null,
+    "description": "RETENTION: permission for retention for the change of use from residential to short-term letting use.",
+    "eircode": "D05 YK80",
+    "grant_date": null,
+    "latitude": 53.389487,
+    "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=5265/26",
+    "longitude": -6.224729,
+    "outcome": "pending",
+    "planning_authority": "Dublin City Council",
+    "received_date": "2026-12-07",
+    "restricted": true,
+    "retention": true,
+    "review_note": null,
+    "reviewed": false,
+    "site_id": null,
+    "source": "dcc_weekly_list",
+    "stl_tier": "explicit",
+    "urban_area": "Dublin city and suburbs",
+    "withdrawn_date": null
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
      -6.271736,
      53.331027
     ],
