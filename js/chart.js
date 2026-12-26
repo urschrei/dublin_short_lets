@@ -23,11 +23,11 @@ const TABLE_OUTCOMES = ["pending", "granted", "refused", "split", "invalid", "wi
 // Dates from S.I. 235/2019 and the Short-Term Letting and Tourism Act 2026;
 // scripts/config.py holds the same 2026 Act dates for the pipeline.
 const MARKERS = [
-  { date: "2019-07-01", text: "Short-letting a second home in a rent pressure zone needs permission (S.I. 235/2019)" },
-  { date: "2026-10-23", text: "2026 Act: the window for existing short lets outside restricted areas to apply opens" },
+  { date: "2019-07-01", text: "Permission required to short-let a second home in a rent pressure zone (S.I. 235/2019)" },
+  { date: "2026-10-23", text: "Applications open for existing short lets outside restricted areas (2026 Act)" },
   { date: "2026-12-02", text: "Fáilte Ireland short-term letting register opens" },
-  { date: "2027-02-01", text: "Existing hosts must be on the register" },
-  { date: "2028-10-22", text: "The window to apply outside restricted areas closes" },
+  { date: "2027-02-01", text: "Registration deadline for existing hosts" },
+  { date: "2028-10-22", text: "Applications close for existing short lets outside restricted areas" },
 ];
 
 const MARGIN = { top: 34, right: 10, bottom: 26, left: 32 };
@@ -57,12 +57,10 @@ function binModel(width) {
     total: 0,
   }));
   let earlier = 0;
-  let earliest = null;
   for (const p of dated) {
     const i = monthIndex(p.received_date);
     if (i < start) {
       earlier += 1;
-      if (!earliest || p.received_date < earliest) earliest = p.received_date;
       continue;
     }
     const bin = bins[Math.floor((i - start) / step)];
@@ -70,7 +68,7 @@ function binModel(width) {
     bin.counts[outcome] += 1;
     bin.total += 1;
   }
-  return { bins, step, start, end: start + bins.length * step, earlier, earliest, undated: features.length - dated.length };
+  return { bins, step, start, end: start + bins.length * step, earlier, undated: features.length - dated.length };
 }
 
 function binLabel(bin, step) {
@@ -113,7 +111,7 @@ function draw() {
     .attr("role", "img")
     .attr(
       "aria-label",
-      `Applications by ${unitName} received, stacked by outcome. Use the left and right arrow keys to read each ${unitName}; the table below has every number.`,
+      `Applications received by ${unitName} and outcome. Use the left and right arrow keys to read each ${unitName}; figures are in the table below.`,
     );
 
   const hover = svg
@@ -312,28 +310,30 @@ function renderMarkerList(shown) {
   if (upcoming.length) {
     const li = document.createElement("li");
     li.className = "upcoming";
-    li.textContent = `Still to come: ${upcoming.map((m) => `${formatDate(m.date)}, ${m.text.charAt(0).toLowerCase()}${m.text.slice(1)}`).join("; ")}.`;
+    li.textContent = `Upcoming: ${upcoming.map((m) => `${formatDate(m.date)}, ${m.text.charAt(0).toLowerCase()}${m.text.slice(1)}`).join("; ")}.`;
     items.push(li);
   }
   root.querySelector(".chart-markers").replaceChildren(...items);
 }
 
 function renderNotes() {
-  const { step, earlier, earliest, undated } = model;
+  const { step, earlier, undated } = model;
   const unitName = step === 3 ? "quarter" : "month";
-  document.getElementById("chart-heading").textContent = `Applications by ${unitName} received`;
-  const notes = [`Each column counts the applications received in that ${unitName}, coloured by their outcome today.`];
-  if (earlier) notes.push(`${earlier} received before 2019 (the earliest on ${formatDate(earliest)}) ${earlier === 1 ? "is" : "are"} not shown.`);
-  if (undated) notes.push(`${undated} with no received date ${undated === 1 ? "is" : "are"} not shown.`);
-  root.querySelector(".chart-note").textContent = notes.join(" ");
+  document.getElementById("chart-heading").textContent = `Applications received by ${unitName}`;
+  const excluded = [];
+  if (earlier) excluded.push(`${earlier} received before 2019`);
+  if (undated) excluded.push(`${undated} with no received date`);
+  const note = root.querySelector(".chart-note");
+  note.textContent = excluded.length ? `Excludes ${excluded.join(" and ")}.` : "";
+  note.hidden = !excluded.length;
 }
 
 function renderTable() {
-  const { bins, step, earlier } = model;
+  const { bins, step } = model;
   const used = TABLE_OUTCOMES.filter((o) => bins.some((b) => b.counts[o]));
   fillTable(
     root.querySelector(".chart-table"),
-    `${step === 3 ? "Quarters" : "Months"} with at least one application, newest first${earlier ? `; ${earlier} earlier not included` : ""}.`,
+    `${step === 3 ? "Quarters" : "Months"} with no applications are omitted.`,
     [step === 3 ? "Quarter" : "Month", ...used.map((o) => OUTCOME_LABEL[o] ?? o), "Total"],
     bins
       .filter((b) => b.total)

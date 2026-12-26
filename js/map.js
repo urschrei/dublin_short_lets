@@ -157,7 +157,7 @@ function applicationPopup(props) {
       ${badge(p.outcome[props.outcome], outcome)}
       ${props.retention ? badge(null, "Retention") : ""}
       ${badge(props.restricted ? p.restricted : null, areaLabel(props))}
-      ${badge(null, props.stl_tier === "explicit" ? "Names short-term letting" : "Possible short let")}
+      ${badge(null, props.stl_tier === "explicit" ? "Short-term let" : "Holiday let or similar")}
     </div>
     <dl class="popup-dates">${dates}</dl>
     <details><summary>Development description</summary><p class="description">${escapeHtml(props.description)}</p></details>
@@ -167,8 +167,8 @@ function applicationPopup(props) {
 
 function areaPopup(props) {
   const status = props.restricted
-    ? `Restricted under the Short-Term Letting and Tourism Act 2026 (population ${Number(props.act_population).toLocaleString("en-IE")}).`
-    : "Not a restricted area: under 20,000 people.";
+    ? `Restricted area (population ${Number(props.act_population).toLocaleString("en-IE")})`
+    : "Not restricted (population under 20,000)";
   return `<div class="popup"><p class="popup-title">${escapeHtml(props.urban_area_name)}</p><p>${status}</p></div>`;
 }
 

@@ -40,12 +40,11 @@
           <h1 class="text-4xl sm:text-5xl">Dublin short-let planning applications</h1>
           <p class="mt-5 max-w-[60ch] text-lg text-ink-2 lg:text-xl">
             Under the Short-Term Letting and Tourism Act 2026, short lets
-            require planning permission inside the 25 built-up areas of
-            20,000 people or more. In Dublin
-            these are Dublin city and suburbs, Swords, Balbriggan, and Bray. Outside
-            them, existing short lets have until 22 October 2028 to apply. This page
-            maps planning applications in the four Dublin councils that are related
-            to short-term letting, tracking their decisions.
+            require planning permission in the 25 built-up areas of
+            20,000 people or more. In Dublin, these are Dublin city and
+            suburbs, Swords, Balbriggan, and Bray. Existing short lets
+            elsewhere have from 23 October 2026 to 22 October 2028 to apply.
+            This page tracks short-let applications to the four Dublin councils.
           </p>
           <p class="mt-5 text-sm text-ink-3" id="meta-line">Loading data&hellip;</p>
           <p class="mt-1 text-sm text-ink-2">
@@ -99,15 +98,15 @@
         <h2 class="sr-only">Key</h2>
         <ul class="grid gap-1">
           <li class="flex items-center gap-2"><span class="swatch area"></span>Restricted area (2026 Act)</li>
-          <li class="flex items-center gap-2"><span class="swatch area-other"></span>Other urban area, not restricted</li>
+          <li class="flex items-center gap-2"><span class="swatch area-other"></span>Other urban area</li>
           <li class="flex items-center gap-2"><span class="swatch ring"></span>Seeks retention</li>
-          <li class="flex items-center gap-2"><span class="swatch site"></span>Site outline, when zoomed in</li>
+          <li class="flex items-center gap-2"><span class="swatch site"></span>Site outline (zoom in)</li>
         </ul>
       </div>
     </section>
 
     <section class="section" id="chart" aria-labelledby="chart-heading">
-      <h2 id="chart-heading">Applications by month received</h2>
+      <h2 id="chart-heading">Applications received by month</h2>
       <p class="note chart-note"></p>
       <ul class="chart-legend" aria-label="Outcome colours"></ul>
       <div class="chart-plot min-h-64"></div>
@@ -120,8 +119,8 @@
 
     <div class="grid gap-x-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <section class="section" id="refusals" aria-labelledby="refusals-heading">
-        <h2 id="refusals-heading">Refused, of applications decided</h2>
-        <p class="note">Counting appeal decisions. The filters apply, except outcome.</p>
+        <h2 id="refusals-heading">Refusal rate</h2>
+        <p class="note">After appeals. The outcome filter has no effect here.</p>
         <div class="chart-plot mt-4"></div>
         <details class="chart-details">
           <summary>Show the numbers</summary>
@@ -129,8 +128,7 @@
         </details>
       </section>
       <section class="section" id="times" aria-labelledby="times-heading">
-        <h2 id="times-heading">How long decisions took</h2>
-        <p class="note chart-note"></p>
+        <h2 id="times-heading">Time to decision</h2>
         <ul class="chart-legend" aria-label="Line key"></ul>
         <div class="chart-plot min-h-64"></div>
         <details class="chart-details">
@@ -155,7 +153,7 @@
       </section>
       <section class="section" id="data" aria-labelledby="data-heading">
         <h2 id="data-heading">Download the data</h2>
-        <p class="note">GeoJSON and CSV are in WGS84. GeoParquet is in Irish Transverse Mercator (EPSG:2157); areas and distances are in metres.</p>
+        <p class="note">GeoJSON and CSV use WGS84. GeoParquet uses Irish Transverse Mercator (EPSG:2157).</p>
         <dl class="mt-3 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-2 text-sm">
           <dt class="font-semibold">Applications</dt>
           <dd class="flex flex-wrap gap-x-4">
@@ -186,22 +184,23 @@
 
     <footer class="section mb-10 grid gap-4 text-sm text-ink-2">
       <p class="max-w-[80ch]">
-        Applications are found by reading descriptions in the National
-        Planning Application Database. This is not guaranteed to capture all relevant applications,
-        so the counts should be treated as a floor: some applications will be missed, and the database's
-        coverage of Dublin City Council is incomplete. Every match has been
-        read by a person; see the review log for what was excluded and why.
-        "Retention" means the application seeks retention of something, which
-        may be other works in the same application. Applicant names are not
-        republished, and are removed from descriptions that quote the
-        planning notice.
+        Applications are identified by their descriptions in the National
+        Planning Application Database and Dublin City Council's weekly
+        planning lists, then reviewed by hand; the newest may not have been
+        reviewed yet. The <a href="data/review.csv" download>review log</a>
+        records exclusions. Some applications will be missing, so treat the
+        counts as minimums: there are no Dublin City Council records from
+        before 2019, or from August to early October 2026. Applications marked
+        as seeking retention may seek it for other works. Applicants' names
+        are removed.
       </p>
       <p class="max-w-[80ch]">
         Sources: Irish Planning Applications (National Planning Application
         Database), Department of Housing, Local Government and Heritage, CC BY
         4.0; CSO Urban Areas, National Statistical Boundaries 2022
         (Ungeneralised), Central Statistics Office and Tailte Éireann, CC BY
-        4.0; Cases 2016 onwards, A Coimisiún Pleanála, CC BY 4.0; Short-Term
+        4.0; Cases 2016 onwards, A Coimisiún Pleanála, CC BY 4.0; weekly
+        planning lists, Dublin City Council; Short-Term
         Letting and Tourism Act 2026 (No. 40 of 2026); S.I. No. 235 of 2019. Map data
         © OpenStreetMap contributors, tiles by OpenFreeMap.
       </p>

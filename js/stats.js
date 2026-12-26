@@ -60,13 +60,13 @@ function tooltipRows(box, head, rows) {
   );
 }
 
-// Refused share: a meter list, one row per group.
+// Refusal rate: a meter list, one row per group.
 
 function rateRows(props) {
   const groups = [
-    { label: "All shown", test: () => true, total: true },
-    { label: "Inside restricted areas", test: (p) => p.restricted },
-    { label: "Outside them", test: (p) => !p.restricted },
+    { label: "All", test: () => true, total: true },
+    { label: "Restricted areas", test: (p) => p.restricted },
+    { label: "Elsewhere", test: (p) => !p.restricted },
     ...Object.entries(AUTHORITY_LABEL).map(([code, label]) => ({ label, test: (p) => p.authority === code })),
   ];
   return groups
@@ -89,7 +89,7 @@ function drawRates() {
     .create("div")
     .attr("class", "meter-list")
     .attr("role", "img")
-    .attr("aria-label", "Share refused among decided applications, by area and council. The table below has every number.");
+    .attr("aria-label", "Refusal rate by area and council. Figures are in the table below.");
   const row = list
     .selectAll("div")
     .data(rows)
@@ -102,7 +102,7 @@ function drawRates() {
   name
     .append("span")
     .attr("class", "meter-sub")
-    .text((r) => `${r.refused} of ${r.decided} decided`);
+    .text((r) => `${r.refused} of ${r.decided}`);
   row
     .append("span")
     .attr("class", "meter-track")
@@ -118,7 +118,7 @@ function drawRates() {
   if (!rows.length) {
     const empty = document.createElement("p");
     empty.className = "note";
-    empty.textContent = "None of the applications shown has been decided.";
+    empty.textContent = "No decisions yet.";
     plot.append(empty);
   }
   const box = tooltipBox(refusalRoot);
@@ -140,8 +140,8 @@ function drawRates() {
   // Every value is in the table, so the rows take no focus.
   fillTable(
     refusalRoot.querySelector(".chart-table"),
-    "Decided means granted, refused, or split, counting appeal decisions.",
-    ["Group", "Decided", "Refused", "Granted", "Split", "Refused share"],
+    "Decided applications only: excludes pending, invalid, and withdrawn.",
+    ["Group", "Decided", "Refused", "Granted", "Split", "Refusal rate"],
     rows.map((r) => [r.label, r.decided, r.refused, r.granted, r.split, pct(r.refused, r.decided)]),
   );
 }
@@ -153,8 +153,8 @@ function drawRates() {
 // from receipt (longer after a request for further information); s.126(2)
 // gives the appeal board an objective of 18 weeks.
 const REFERENCES = [
-  { weeks: 8, label: "8 weeks: council period (s.34)" },
-  { weeks: 18, label: "18 weeks: appeal objective (s.126)" },
+  { weeks: 8, label: "Council limit: 8 weeks" },
+  { weeks: 18, label: "Appeal target: 18 weeks" },
 ];
 const CAP_WEEKS = 52; // the axis stops at a year; the table gives the longest
 
@@ -232,7 +232,7 @@ function drawTimes() {
     .attr("role", "img")
     .attr(
       "aria-label",
-      "Share of council and appeal decisions made within a given number of weeks. Use the left and right arrow keys to read week by week; the table below summarises them.",
+      "Percentage of council and appeal decisions made, by weeks elapsed. Use the left and right arrow keys to read each week; the table below has a summary.",
     );
 
   // Gridlines and axes.
@@ -258,6 +258,7 @@ function drawTimes() {
     .attr("y", (t) => y(t) + 4)
     .attr("text-anchor", "end")
     .text((t) => `${t * 100}%`);
+  svg.append("text").attr("class", "chart-tick").attr("x", 0).attr("y", margin.top - 14).text("% decided");
   const step = maxWeeks > 26 && width < 640 ? 8 : 4;
   svg
     .append("g")
@@ -275,7 +276,7 @@ function drawTimes() {
     .attr("x", margin.left + (width - margin.left - margin.right) / 2)
     .attr("y", baseline + 33)
     .attr("text-anchor", "middle")
-    .text("Weeks from receipt (councils) or lodging (appeals)");
+    .text("Weeks since application or appeal was lodged");
 
   // Reference lines run over the grid and under the data lines; their
   // labels take a second row when the first would collide.
@@ -392,16 +393,19 @@ function drawTimes() {
       label,
       d.length,
       fmtWeeks(d3.median(d)),
-      `${fmtWeeks(d3.quantileSorted(d, 0.25))} to ${fmtWeeks(d3.quantileSorted(d, 0.75))}`,
+      `${(d3.quantileSorted(d, 0.25) / 7).toFixed(1)}–${fmtWeeks(d3.quantileSorted(d, 0.75))}`,
       fmtWeeks(d.at(-1)),
       pct(within(d, s.limit * 7), d.length),
     ];
   };
   const [council, appeal] = stages;
+  const excluded = [];
+  if (invalid) excluded.push(`${invalid} invalid application${invalid === 1 ? "" : "s"}`);
+  if (reversed) excluded.push(`${reversed} appeal${reversed === 1 ? "" : "s"} with inconsistent dates`);
   fillTable(
     timesRoot.querySelector(".chart-table"),
-    "Middle half: the 25th to 75th percentile. Within period: 8 weeks (56 days) for councils, 18 weeks for appeals. A council's period is longer when it asks for further information, so a decision after 8 weeks is not necessarily late.",
-    ["Stage", "Decisions", "Median", "Middle half", "Longest", "Within period"],
+    `Limits: 8 weeks for councils, longer if they request further information; 18 weeks for appeals.${excluded.length ? ` Excludes ${excluded.join(" and ")}.` : ""}`,
+    ["Stage", "Decisions", "Median", "Interquartile range", "Longest", "Within limit"],
     [
       summary("Council decision, all", council, council.list),
       ...Object.entries(AUTHORITY_LABEL)
@@ -410,19 +414,6 @@ function drawTimes() {
       summary("Appeal decision", appeal, appeal.list),
     ],
   );
-
-  const notes = [
-    "Each line rises as decisions are made: where it crosses 50% is the median. Granted, refused, and split decisions only.",
-  ];
-  const beyond = shown.map((s) => [s, s.sorted.length - within(s.sorted, maxWeeks * 7)]).filter(([, n]) => n);
-  if (beyond.length) {
-    notes.push(
-      `${beyond.map(([s, n]) => `${n} ${s.label.toLowerCase().replace(/s$/, n === 1 ? "" : "s")}`).join(" and ")} took longer than ${maxWeeks} weeks; the table gives the longest.`,
-    );
-  }
-  if (invalid) notes.push(`${invalid} declared invalid, usually within days, are left out.`);
-  if (reversed) notes.push(`${reversed} appeal${reversed === 1 ? "" : "s"} with a decision date before the lodging date ${reversed === 1 ? "is" : "are"} left out.`);
-  timesRoot.querySelector(".chart-note").textContent = notes.join(" ");
 }
 
 function observe(root, draw) {

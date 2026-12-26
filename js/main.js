@@ -76,23 +76,23 @@ function renderRegister() {
   const appeals = props.filter((p) => p.appeal_pending).length;
   const explicit = props.filter((p) => p.stl_tier === "explicit").length;
   document.getElementById("register").innerHTML = [
-    entry(props.length, "applications about short-term letting", `${explicit} name it; the rest describe holiday lets or similar`),
-    entry(inside.length, "inside restricted areas", `${percent(inside.length, props.length)} of all applications`),
+    entry(props.length, "short-let applications", `${props.length - explicit} for holiday homes or tourist accommodation`),
+    entry(inside.length, "in restricted areas", `${percent(inside.length, props.length)} of the total`),
     entry(
       percent(count(inside, "refused"), decidedInside),
-      `refused, of ${decidedInside} decided inside restricted areas`,
-      `counting appeals; ${count(inside, "granted")} granted, ${count(inside, "invalid")} more declared invalid`,
+      "refusal rate in restricted areas",
+      `${count(inside, "refused")} of ${decidedInside} decisions, after appeals`,
     ),
-    entry(retention.length, "seek retention", `${retention.filter((p) => p.restricted).length} inside restricted areas`),
+    entry(retention.length, "seek retention", `${retention.filter((p) => p.restricted).length} in restricted areas`),
     entry(
       count(props, "pending"),
       "awaiting a decision",
-      `${count(inside, "pending")} inside restricted areas${appeals ? `; ${appeals} under appeal` : ""}`,
+      `${count(inside, "pending")} in restricted areas${appeals ? `; ${appeals} under appeal` : ""}`,
     ),
     entry(
       recent.length,
-      "received since the window to apply opened",
-      `on 23 Oct 2026; ${recentInside} inside restricted areas, ${recent.length - recentInside} outside`,
+      `received since ${formatDate(RELEVANT_DATE)}`,
+      `${recentInside} in restricted areas`,
     ),
   ].join("");
 }
@@ -223,8 +223,7 @@ async function init() {
   applyFilters();
   const last = changelog[0]?.date ?? history.at(-1)?.date;
   document.getElementById("meta-line").textContent =
-    `${all.length} applications from the four Dublin councils` +
-    (last ? `; data last changed ${formatDate(last)}` : "");
+    last ? `Data last changed ${formatDate(last)}` : "";
 }
 
 init().catch((error) => {
