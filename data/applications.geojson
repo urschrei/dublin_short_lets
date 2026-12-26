@@ -4609,8 +4609,57 @@
   {
    "geometry": {
     "coordinates": [
-     -6.244867,
-     53.3261
+     -6.272095,
+     53.343623
+    ],
+    "type": "Point"
+   },
+   "properties": {
+    "acp_case": null,
+    "acp_decision": null,
+    "acp_decision_date": null,
+    "acp_link": null,
+    "acp_lodged_date": null,
+    "address": "1 Inns Court, Winetavern Street, Dublin 08, D08W3P3",
+    "appeal_decision": null,
+    "appeal_decision_date": null,
+    "appeal_outcome": null,
+    "appeal_pending": false,
+    "appeal_ref": null,
+    "appeal_status": null,
+    "application_number": "WEB4125/26",
+    "application_status": null,
+    "application_type": "Retention (STL)",
+    "authority": "DCC",
+    "council_outcome": "pending",
+    "decision": null,
+    "decision_date": null,
+    "description": "RETENTION PERMISSION The retention of the change in use of the existing ground-floor apartment (a residential unit with its own access from Winetavern Street) from residential use to short-term letting. No works are proposed.",
+    "eircode": "D08 W3P3",
+    "grant_date": null,
+    "latitude": 53.343623,
+    "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB4125/26",
+    "longitude": -6.272095,
+    "outcome": "pending",
+    "planning_authority": "Dublin City Council",
+    "received_date": "2026-12-16",
+    "restricted": true,
+    "retention": true,
+    "review_note": null,
+    "reviewed": false,
+    "site_id": null,
+    "source": "dcc_weekly_list",
+    "stl_tier": "explicit",
+    "urban_area": "Dublin city and suburbs",
+    "withdrawn_date": null
+   },
+   "type": "Feature"
+  },
+  {
+   "geometry": {
+    "coordinates": [
+     -6.271736,
+     53.331027
     ],
     "type": "Point"
    },
@@ -4637,9 +4686,9 @@
     "description": "RETENTION: Retention for change of use from residential apartment to short term let apartment",
     "eircode": "D08 R1X9",
     "grant_date": null,
-    "latitude": 53.3261,
+    "latitude": 53.331027,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB4140/26",
-    "longitude": -6.244867,
+    "longitude": -6.271736,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-17",

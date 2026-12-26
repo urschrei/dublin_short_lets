@@ -2,6 +2,22 @@
  {
   "added": [
    {
+    "address": "1 Inns Court, Winetavern Street, Dublin 08, D08W3P3",
+    "application_number": "WEB4125/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-16",
+    "restricted": true,
+    "retention": true
+   }
+  ],
+  "changed": [],
+  "date": "2026-12-26T15:25Z",
+  "removed": []
+ },
+ {
+  "added": [
+   {
     "address": "16, Leeson Park Avenue, Ranelagh, Dublin 6, D06 R8K6",
     "application_number": "5268/26",
     "authority": "DCC",
