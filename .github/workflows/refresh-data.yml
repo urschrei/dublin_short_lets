@@ -22,8 +22,17 @@ jobs:
 
       # DCC publishes its weekly lists for eight weeks only; each new list
       # is archived as text. NPAD has no DCC records after July 2026.
+      # The council's site has refused requests from GitHub's runners (HTTP
+      # 403), so a failure here does not stop the other sources. The last
+      # step fails the run if the archive falls behind.
       - name: Archive DCC weekly planning lists
+        id: dcc
+        continue-on-error: true
         run: python3 scripts/fetch_dcc_lists.py
+
+      - name: Warn if the DCC lists were not fetched
+        if: steps.dcc.outcome == 'failure'
+        run: echo "::warning::DCC weekly lists not fetched; using the archived lists"
 
       - name: Fetch short-let applications
         run: python3 scripts/fetch_applications.py
@@ -63,3 +72,6 @@ jobs:
             git commit -m "Record data commit hash in changelog"
           fi
           git push
+
+      - name: Check the age of the DCC list archive
+        run: python3 scripts/fetch_dcc_lists.py --check-age

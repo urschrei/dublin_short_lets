@@ -112,6 +112,7 @@ classifies them locally (about a minute).
 ```sh
 python3 scripts/fetch_boundaries.py
 python3 scripts/fetch_dcc_lists.py   # weekly lists: run at least weekly
+python3 scripts/fetch_dcc_lists.py --check-age   # fail if the archive is too old
 python3 scripts/fetch_applications.py
 python3 scripts/fetch_sites.py
 uv run python scripts/export_geoparquet.py
