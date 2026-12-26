@@ -2,6 +2,96 @@
  {
   "added": [
    {
+    "address": "16, Leeson Park Avenue, Ranelagh, Dublin 6, D06 R8K6",
+    "application_number": "5268/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-14",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "13, Arran Quay Terrace, Smithfield, Dublin 7",
+    "application_number": "5271/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-18",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "59, Ringsend Road, Dublin 4",
+    "application_number": "WEB4099/26",
+    "authority": "DCC",
+    "outcome": "invalid",
+    "received_date": "2026-12-15",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "Apt 3, St. Kevin's Apartments, Bloomfield Avenue, South Circular Road, D08R1X9",
+    "application_number": "WEB4140/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-17",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "59 and 60 Talbot Street (at the corner of Talbot Place), Dublin 1",
+    "application_number": "WEB4152/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-18",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "Apartment 33 Millenium Tower, Charlotte Quay, Dublin 4",
+    "application_number": "WEBDSDZ4097/26",
+    "authority": "DCC",
+    "outcome": "invalid",
+    "received_date": "2026-12-15",
+    "restricted": true,
+    "retention": true
+   },
+   {
+    "address": "33 Millenium Tower, Charlotte Quay, Dublin 4",
+    "application_number": "WEBDSDZ4102/26",
+    "authority": "DCC",
+    "outcome": "pending",
+    "received_date": "2026-12-15",
+    "restricted": true,
+    "retention": true
+   }
+  ],
+  "changed": [
+   {
+    "address": "Apartment 3, St. Kevin's Apartments, Bloomfield Avenue, Dublin 8",
+    "application_number": "WEB4041/26",
+    "authority": "DCC",
+    "changes": {
+     "council_outcome": [
+      "pending",
+      "invalid"
+     ],
+     "outcome": [
+      "pending",
+      "invalid"
+     ]
+    },
+    "outcome": "invalid",
+    "received_date": "2026-12-09",
+    "restricted": true,
+    "retention": true
+   }
+  ],
+  "date": "2026-12-26T14:24Z",
+  "removed": []
+ },
+ {
+  "added": [
+   {
     "address": "Apartment 9, The Timbermills, Beaumont, Dublin 5, D05 YK80",
     "application_number": "5265/26",
     "authority": "DCC",

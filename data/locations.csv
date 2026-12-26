@@ -2,6 +2,8 @@ authority,application_number,longitude,latitude,precision,source,note
 DCC,5261/26,-6.28223,53.34772,street,manual,"Blackhall Green, off Blackhall Place; OpenStreetMap point for Blackhall Place"
 DCC,5264/26,-6.281821,53.349388,street,nominatim,"OpenStreetMap Nominatim: Blackhall Place, Dublin 7"
 DCC,5265/26,-6.224729,53.389487,address,nominatim,"OpenStreetMap Nominatim: Beaumont, Dublin 5"
+DCC,5268/26,-6.247708,53.326769,street,nominatim,"OpenStreetMap Nominatim: 16 Leeson Park Avenue, Dublin 6"
+DCC,5271/26,-6.278879,53.3471,street,nominatim,"OpenStreetMap Nominatim: Arran Quay Terrace, Dublin 7"
 DCC,WEB3662/26,-6.259929,53.35037,address,manual,OpenStreetMap address point for 10 Cathedral Street
 DCC,WEB3878/26,-6.276885,53.343955,street,manual,OpenStreetMap point for St Augustine Street
 DCC,WEB3886/26,-6.273865,53.343049,address,manual,OpenStreetMap point for Christchurch Hall
@@ -10,3 +12,8 @@ DCC,WEB3996/26,-6.23299,53.341551,address,manual,OpenStreetMap address point for
 DCC,WEB3997/26,-6.236989,53.342882,street,manual,"Millennium Tower, Charlotte Quay; OpenStreetMap point for Charlotte Quay"
 DCC,WEB4041/26,-6.271736,53.331027,street,nominatim,"OpenStreetMap Nominatim: Bloomfield Avenue, Dublin 8"
 DCC,WEB4069/26,-6.272043,53.342584,street,nominatim,"OpenStreetMap Nominatim: Nicholas Street, Dublin 8"
+DCC,WEB4099/26,-6.23299,53.341551,address,nominatim,"OpenStreetMap Nominatim: 59 Ringsend Road, Dublin 4"
+DCC,WEB4140/26,-6.244867,53.3261,street,nominatim,"OpenStreetMap Nominatim: Bloomfield Avenue, Dublin"
+DCC,WEB4152/26,-6.254987,53.350639,street,nominatim,"OpenStreetMap Nominatim: Talbot Street, Dublin 1"
+DCC,WEBDSDZ4097/26,-6.236989,53.342882,street,nominatim,"OpenStreetMap Nominatim: Charlotte Quay, Dublin 4"
+DCC,WEBDSDZ4102/26,-6.236989,53.342882,street,nominatim,"OpenStreetMap Nominatim: Charlotte Quay, Dublin 4"
