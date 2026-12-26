@@ -4315,8 +4315,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.271736,
-     53.331027
+     -6.271511,
+     53.331995
     ],
     "type": "Point"
    },
@@ -4343,9 +4343,9 @@
     "description": "RETENTION: Retention for change of use from residential apartment to short term let apartment",
     "eircode": null,
     "grant_date": null,
-    "latitude": 53.331027,
+    "latitude": 53.331995,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB4041/26",
-    "longitude": -6.271736,
+    "longitude": -6.271511,
     "outcome": "invalid",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-09",
@@ -4658,8 +4658,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.271736,
-     53.331027
+     -6.271511,
+     53.331995
     ],
     "type": "Point"
    },
@@ -4686,9 +4686,9 @@
     "description": "RETENTION: Retention for change of use from residential apartment to short term let apartment",
     "eircode": "D08 R1X9",
     "grant_date": null,
-    "latitude": 53.331027,
+    "latitude": 53.331995,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB4140/26",
-    "longitude": -6.271736,
+    "longitude": -6.271511,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-17",
