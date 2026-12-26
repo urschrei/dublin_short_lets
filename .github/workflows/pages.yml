@@ -1,0 +1,59 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - feed.xml
+      - css/site.css
+      - js/**
+      - assets/**
+      - data/*
+      - .github/workflows/pages.yml
+  # The refresh workflow pushes with GITHUB_TOKEN, which does not trigger
+  # the push event above. It can also fail after it pushes, so deploy
+  # whatever its result.
+  workflow_run:
+    workflows: [Refresh data]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # A workflow_run event refers to the commit before the data update.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      # Publish only the files that the page loads or links to.
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/css _site/data
+          cp -r index.html feed.xml js assets _site/
+          cp css/site.css _site/css/
+          cp data/applications.* data/sites.* data/urban_areas.* \
+            data/changelog.json data/history.json data/review.csv _site/data/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

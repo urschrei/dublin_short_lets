@@ -161,6 +161,11 @@ npm run lint
 
 CI fails if `css/site.css` is out of date.
 
+`.github/workflows/pages.yml` publishes the site to GitHub Pages at
+<https://urschrei.github.io/dublin_short_lets/> after each push that
+changes it and after each data refresh. It copies only the files that the
+page loads or links to: add a new file to its list.
+
 ## Sources and licences
 
 - Irish Planning Applications (National Planning Application Database),
