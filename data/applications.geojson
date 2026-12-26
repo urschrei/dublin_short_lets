@@ -3923,8 +3923,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.276885,
-     53.343955
+     -6.277474,
+     53.344708
     ],
     "type": "Point"
    },
@@ -3951,9 +3951,9 @@
     "description": "RETENTION: CHANGE OF USE: [applicant] intend to apply for Retention Permission at Nos. 1-110, 42-76 St. Augustine Street, Dublin 8. The application relates to the change of use of an existing aparthotel from residential to short-term letting use.",
     "eircode": null,
     "grant_date": null,
-    "latitude": 53.343955,
+    "latitude": 53.344708,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB3878/26",
-    "longitude": -6.276885,
+    "longitude": -6.277474,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-11-24",
@@ -4168,8 +4168,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.236989,
-     53.342882
+     -6.236884,
+     53.342856
     ],
     "type": "Point"
    },
@@ -4196,9 +4196,9 @@
     "description": "RETENTION PERMISSION: Retention permission for change of use of apartment for use as short term let property to let.",
     "eircode": null,
     "grant_date": null,
-    "latitude": 53.342882,
+    "latitude": 53.342856,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB3997/26",
-    "longitude": -6.236989,
+    "longitude": -6.236884,
     "outcome": "invalid",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-04",
@@ -4364,8 +4364,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.272043,
-     53.342584
+     -6.271193,
+     53.342332
     ],
     "type": "Point"
    },
@@ -4392,9 +4392,9 @@
     "description": "RETENTION: Retention permission for the change of use of an existing 2 Bedroom apartment from residential use to short-term letting use accommodating a maximum of 6 guests, operating year round and owner-managed, with no external alterations or physical works.",
     "eircode": "D08 X924",
     "grant_date": null,
-    "latitude": 53.342584,
+    "latitude": 53.342332,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB4069/26",
-    "longitude": -6.272043,
+    "longitude": -6.271193,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-11",
@@ -4413,8 +4413,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.247708,
-     53.326769
+     -6.24638,
+     53.3269
     ],
     "type": "Point"
    },
@@ -4441,9 +4441,9 @@
     "description": "RETENTION: retention for the change of use from residential to short-term letting use.",
     "eircode": "D06 R8K6",
     "grant_date": null,
-    "latitude": 53.326769,
+    "latitude": 53.3269,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=5268/26",
-    "longitude": -6.247708,
+    "longitude": -6.24638,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-14",
@@ -4511,8 +4511,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.236989,
-     53.342882
+     -6.236884,
+     53.342856
     ],
     "type": "Point"
    },
@@ -4539,9 +4539,9 @@
     "description": "RETENTION PERMISSION for change of use of apartment for use as short term let property to let.",
     "eircode": null,
     "grant_date": null,
-    "latitude": 53.342882,
+    "latitude": 53.342856,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEBDSDZ4097/26",
-    "longitude": -6.236989,
+    "longitude": -6.236884,
     "outcome": "invalid",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-15",
@@ -4560,8 +4560,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.236989,
-     53.342882
+     -6.236884,
+     53.342856
     ],
     "type": "Point"
    },
@@ -4588,9 +4588,9 @@
     "description": "RETENTION PERMISSION for CHANGE OF USE of apartment for use as short term let property to let.",
     "eircode": null,
     "grant_date": null,
-    "latitude": 53.342882,
+    "latitude": 53.342856,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEBDSDZ4102/26",
-    "longitude": -6.236989,
+    "longitude": -6.236884,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-15",
@@ -4756,8 +4756,8 @@
   {
    "geometry": {
     "coordinates": [
-     -6.254987,
-     53.350639
+     -6.251462,
+     53.351096
     ],
     "type": "Point"
    },
@@ -4784,9 +4784,9 @@
     "description": "PROTECTED STRUCTIURE/ RETENTION: Retention permission for the change of use of 8 no. apartments on the upper floors of No. 59 Talbot Street (a Protected Structure, RPS Ref. 7992) and No. 60 Talbot Street from residential use to short-term letting use, comprising 6 no. apartments at No. 59 and 2 no. apartments at No. 60 (1 no. single room, 2 no. studios, 2 no. standard two-bed apartments, 2 no. deluxe apartments and 1 no. loft apartment). No works are proposed. The ground-floor public house at No. 59 and the ground-floor commercial units at No. 60 are unchanged.",
     "eircode": null,
     "grant_date": null,
-    "latitude": 53.350639,
+    "latitude": 53.351096,
     "link": "https://planning.agileapplications.ie/dublincity/application-details/?ref=WEB4152/26",
-    "longitude": -6.254987,
+    "longitude": -6.251462,
     "outcome": "pending",
     "planning_authority": "Dublin City Council",
     "received_date": "2026-12-18",
