@@ -61,6 +61,8 @@ STREET_NAME = re.compile(
     re.IGNORECASE,
 )
 DISTRICT = re.compile(r"^(?:co\.?\s+)?dublin(?:\s+\d{1,2}w?)?$", re.IGNORECASE)
+# "Dublin 08": Nominatim finds nothing for a district with a leading zero.
+PADDED_DISTRICT = re.compile(r"\b(dublin\s+)0+(?=[1-9])", re.IGNORECASE)
 
 
 def normalise_eircode(code: str | None) -> str | None:
@@ -75,15 +77,25 @@ def normalise_eircode(code: str | None) -> str | None:
     )
 
 
+def eircode_district(location: str) -> str | None:
+    """Return the postal district of a Dublin Eircode: ``Dublin 8`` for D08."""
+    match = EIRCODE.search(location)
+    if not match or match.group(0)[0].upper() != "D":
+        return None
+    return f"Dublin {match.group(0)[1:3].lstrip('0').upper()}"
+
+
 def address_queries(location: str) -> list[str]:
     """Return search strings for an address, most specific first.
 
     The Eircode, unit parts ("Apartment 20", "Block A"), and number ranges
     in brackets are removed. A bare house number is joined to the street.
+    If the address names no numbered district, the Eircode gives it, because
+    different parts of Dublin have streets with the same name.
     The first search is the whole address; then each part on its own with
     the district, and with no house number.
     """
-    text = EIRCODE.sub("", location)
+    text = PADDED_DISTRICT.sub(r"\1", EIRCODE.sub("", location))
     text = re.sub(r"\([^)]*\)", "", text)
     parts = []
     for part in (p.strip(" .") for p in text.split(",")):
@@ -99,6 +111,8 @@ def address_queries(location: str) -> list[str]:
         parts.pop()
     districts = [p for p in parts if DISTRICT.match(p)]
     district = districts[-1] if districts else "Dublin"
+    if not re.search(r"\d", district):
+        district = eircode_district(location) or district
     places = [p for p in parts if not DISTRICT.match(p)]
     if not places:
         return []

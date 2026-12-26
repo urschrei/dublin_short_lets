@@ -70,7 +70,7 @@ LOCATIONS_PATH = DATA / "locations.csv"
 GEOJSON_PATH = DATA / "applications.geojson"
 CSV_PATH = DATA / "applications.csv"
 
-SCAN_FIELDS = "OBJECTID,PlanningAuthority,ApplicationNumber,ApplicationType,DevelopmentDescription,DevelopmentPostcode"
+SCAN_FIELDS = "OBJECTID,PlanningAuthority,ApplicationNumber,ApplicationType,DevelopmentDescription,DevelopmentAddress,DevelopmentPostcode"
 
 # NPAD field -> output property. Applicant fields are deliberately absent.
 FIELDS = {
@@ -303,9 +303,11 @@ def scan(
         counts[authority] += 1
         key = (authority, clean(attrs["ApplicationNumber"]))
         seen.add(key)
-        code = locate.normalise_eircode(attrs.get("DevelopmentPostcode"))
-        if code:
+        # Most records have their Eircode in the address, not in its own field.
+        if code := locate.normalise_eircode(attrs.get("DevelopmentPostcode")):
             eircodes[code] = attrs["OBJECTID"]
+        elif code := locate.normalise_eircode(eircode(attrs["DevelopmentAddress"])):
+            eircodes.setdefault(code, attrs["OBJECTID"])
         decision = review.get(key, (None,))[0]
         tier = stl_tier(attrs["DevelopmentDescription"])
         if decision == "include":

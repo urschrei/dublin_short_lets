@@ -1,7 +1,8 @@
 import csv
 
+import arcgis
 import pytest
-from fetch_applications import locate_entries
+from fetch_applications import locate_entries, scan
 from locate import Geocoder, address_queries, normalise_eircode, precision, read, write
 
 # Addresses follow DCC's weekly lists; the numbers are invented.
@@ -41,6 +42,19 @@ from locate import Geocoder, address_queries, normalise_eircode, precision, read
             ],
         ),
         ("Dublin 4", []),
+        # A leading zero in the district is removed.
+        ("Example Street, Dublin 08", ["Example Street, Dublin 8"]),
+        # With no numbered district, the Eircode gives it.
+        ("Apt 3, Example Avenue, D08 R1X9", ["Example Avenue, Dublin 8"]),
+        ("Example Avenue, Dublin, D6W X123", ["Example Avenue, Dublin 6W"]),
+        (
+            "Example Avenue, Swords, K67 X123",
+            [
+                "Example Avenue, Swords, Dublin",
+                "Example Avenue, Dublin",
+                "Swords, Dublin",
+            ],
+        ),
     ],
 )
 def test_address_queries(location, expected):
@@ -130,3 +144,34 @@ def test_locate_entries_keeps_hand_rows_and_records_new_ones(tmp_path):
             "longitude",
             "latitude",
         ]
+
+
+def test_scan_reads_eircodes_from_the_field_then_the_address(monkeypatch):
+    def record(oid, address, postcode=None):
+        return {
+            "attributes": {
+                "OBJECTID": oid,
+                "ApplicationNumber": f"{oid}/26",
+                "PlanningAuthority": "Dublin City Council",
+                "DevelopmentAddress": address,
+                "DevelopmentPostcode": postcode,
+                "DevelopmentDescription": "New window",
+            }
+        }
+
+    records = [
+        record(1, "1 Example Court, Dublin 8, D08 W3P3"),
+        record(2, "2 Example Court, Dublin 8, D08 X924"),
+        record(3, "2 Example Court, Dublin 8", "D08X924"),
+        record(4, None),
+    ]
+
+    def features_by_id(url, ids, params):
+        fields = params["outFields"].split(",")
+        return [
+            {"attributes": {f: r["attributes"].get(f) for f in fields}} for r in records
+        ]
+
+    monkeypatch.setattr(arcgis, "features_by_id", features_by_id)
+    *_, eircodes = scan("unused", [1, 2, 3, 4], {})
+    assert eircodes == {"D08W3P3": 1, "D08X924": 3}
