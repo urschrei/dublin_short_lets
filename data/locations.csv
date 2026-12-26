@@ -10,11 +10,11 @@ DCC,WEB3886/26,-6.273865,53.343049,address,manual,OpenStreetMap point for Christ
 DCC,WEB3970/26,-6.235109,53.339361,address,manual,"OpenStreetMap building The Clayton, Gordon Street (The Gasworks)"
 DCC,WEB3996/26,-6.23299,53.341551,address,manual,OpenStreetMap address point for 59 Ringsend Road
 DCC,WEB3997/26,-6.236989,53.342882,street,manual,"Millennium Tower, Charlotte Quay; OpenStreetMap point for Charlotte Quay"
-DCC,WEB4041/26,-6.271736,53.331027,street,nominatim,"OpenStreetMap Nominatim: Bloomfield Avenue, Dublin 8"
+DCC,WEB4041/26,-6.271511,53.331995,address,manual,"OpenStreetMap building Saint Kevin's, corner of South Circular Road (way 25638773)"
 DCC,WEB4069/26,-6.272043,53.342584,street,nominatim,"OpenStreetMap Nominatim: Nicholas Street, Dublin 8"
 DCC,WEB4099/26,-6.23299,53.341551,address,nominatim,"OpenStreetMap Nominatim: 59 Ringsend Road, Dublin 4"
 DCC,WEB4125/26,-6.272095,53.343623,address,npad,"NPAD point of WEB2028/26, same Eircode"
-DCC,WEB4140/26,-6.271736,53.331027,street,nominatim,"OpenStreetMap Nominatim: Bloomfield Avenue, Dublin 8"
+DCC,WEB4140/26,-6.271511,53.331995,address,manual,"OpenStreetMap building Saint Kevin's, corner of South Circular Road (way 25638773)"
 DCC,WEB4152/26,-6.254987,53.350639,street,nominatim,"OpenStreetMap Nominatim: Talbot Street, Dublin 1"
 DCC,WEBDSDZ4097/26,-6.236989,53.342882,street,nominatim,"OpenStreetMap Nominatim: Charlotte Quay, Dublin 4"
 DCC,WEBDSDZ4102/26,-6.236989,53.342882,street,nominatim,"OpenStreetMap Nominatim: Charlotte Quay, Dublin 4"
